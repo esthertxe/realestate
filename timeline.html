@@ -1425,6 +1425,7 @@ body.has-bar.has-shortlist{padding-bottom:8.5rem}
   function parseDate(v){ var p = (v || '').split('-'); return p.length === 3 ? new Date(+p[0], +p[1] - 1, +p[2]) : null; }
   function iso(d){ return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function addDays(d, n){ var x = new Date(d); x.setDate(x.getDate() + n); return x; }
+  function weekdayOnOrBefore(d){ var x = new Date(d); while (x.getDay() === 0 || x.getDay() === 6) x.setDate(x.getDate() - 1); return x; }
   function addWorkDays(d, n){ var x = new Date(d); while (n > 0){ x.setDate(x.getDate() + 1); var w = x.getDay(); if (w > 0 && w < 6) n--; } return x; }
   function fmt(d){ return d.toLocaleDateString('en-SG', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }); }
   function monthYear(d){ return d.toLocaleDateString('en-SG', { month: 'short', year: 'numeric' }); }
@@ -1536,10 +1537,16 @@ body.has-bar.has-shortlist{padding-bottom:8.5rem}
     steps.push(
       { date: addDays(done, -21), approx: 'About', who: 'Both', title: 'Lawyers prepare for completion', pay: pay(v.legal, 'cash'),
         text: 'Title checks, loan' + (comm ? '' : ' and CPF') + ' documents, and the completion statement with the final amounts. Legal and other fees as you entered them.' },
-      { date: done, who: 'Both', key: true, title: 'Completion: collect your keys', h: 'Completion', hb: [weeks + ' weeks after exercising', 'Collect your keys'],
-        pay: [pay(m.completionCash, 'cash'), pay(m.cpfUsed, 'CPF'), m.gst ? pay(m.gst, 'GST') : ''].filter(Boolean).join(' + '),
-        text: weeks + ' weeks after exercising (as written in your OTP; usually 8 to 12 weeks' + (comm && v.jtc ? ', often longer while JTC’s approval is pending' : '') + '). The rest of the price is paid by your ' +
-          (v.loan ? 'loan (' + money(v.loan) + '), ' : '') + (comm ? 'and cash' : 'CPF OA and cash') + (m.gst ? ', plus GST at 9%' : '') + '.' }
+// The cash part of the downpayment (and any GST) goes to your law firm 1 to 2 weeks before completion;
+// on completion day the law firm pays the seller with it, your CPF OA and the bank loan.
+(m.completionCash + m.gst) > 0 ? { date: weekdayOnOrBefore(addDays(done, -10)), approx: 'About', who: 'Buyer', title: 'Pay the rest of the downpayment to your law firm',
+  pay: [pay(m.completionCash, 'cash'), m.gst ? pay(m.gst, 'GST') : ''].filter(Boolean).join(' + '),
+  h: 'Balance to law firm', hb: ['1 to 2 weeks before completion'],
+  text: 'About 1 to 2 weeks before completion, pay your cash for the rest of the downpayment' + (m.gst ? ', and the 9% GST,' : '') + ' to your law firm. It holds the money and pays the seller on completion day' + (comm ? '.' : '; your CPF OA is paid out by CPF Board on completion.') } : null,
+{ date: done, who: 'Both', key: true, title: 'Completion: collect your keys', h: 'Completion', hb: [weeks + ' weeks after exercising', 'Law firm pays the seller'],
+  pay: [pay(m.cpfUsed, 'CPF'), v.loan ? pay(v.loan, 'loan') : ''].filter(Boolean).join(' + '),
+  text: weeks + ' weeks after exercising (as written in your OTP; usually 8 to 12 weeks' + (comm && v.jtc ? ', often longer while JTC’s approval is pending' : '') + '). Your law firm pays the seller the balance of the price: the cash you paid in' +
+    (comm ? '' : ', your CPF OA') + (v.loan ? ' and the bank loan (' + money(v.loan) + ')' : '') + '. Then you collect the keys.' }
     );
     return steps.filter(Boolean);
   }
@@ -1694,8 +1701,8 @@ body.has-bar.has-shortlist{padding-bottom:8.5rem}
     if (v.loan) rows.push(['Loan (' + pct(m.ltv) + ' of price)', money(v.loan)]);
     rows.push(['Downpayment (' + pct(100 - m.ltv) + ')', money(m.down), 'hi'],
       ['Option fee and exercise fee (cash)', money(m.upfront)],
-      ['Paid at completion: cash', money(m.completionCash)]);
-    if (v.kind !== 'commercial') rows.push(['Paid at completion: CPF OA', money(m.cpfUsed)]);
+      [v.kind === 'hdb' ? 'Paid at completion: cash' : 'Paid to your law firm 1 to 2 weeks before completion: cash', money(m.completionCash)]);
+    if (v.kind !== 'commercial') rows.push([v.kind === 'hdb' ? 'Paid at completion: CPF OA' : 'Paid on completion by CPF Board: CPF OA', money(m.cpfUsed)]);
     if (m.minCash && v.kind !== 'commercial') rows.push(['Minimum cash (5% with a bank loan)', money(m.minCash)]);
     return rows;
   }
