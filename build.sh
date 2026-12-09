@@ -48,6 +48,14 @@ if [ -f "$A/villa-dusk.jpg" ]; then
   jpg "$B/villa.jpg" "$B/villa.jpg" 85
 fi
 
+# Card photos for "I'm selling" and "I'm investing" (PNG originals in Photos/, kept local)
+for N in 1 2; do
+  SRC="Photos/Esthertxe Singapore Property $N.png"
+  if [ -f "$SRC" ] && { [ ! -f "$B/property-$N.jpg" ] || [ "$SRC" -nt "$B/property-$N.jpg" ]; }; then
+    sips -s format jpeg -s formatOptions 76 --resampleWidth 900 "$SRC" --out "$B/property-$N.jpg" >/dev/null
+  fi
+done
+
 # Listing photos: assets/listings/<slug>/ -> img/listings/<slug>/ (see listings/README.md)
 ruby -E UTF-8 -r ./src/listings.rb -e 'Listings.resize_photos; JTC.refresh'
 
