@@ -1,0 +1,386 @@
+// Timeline page: key dates and payments from the Option to Purchase to completion,
+// for HDB resale, private and commercial/industrial property, with a downloadable PDF.
+// HDB steps, fees and periods follow hdb.gov.sg (checked 9 Dec 2026). Private and commercial/industrial
+// periods and fees are market practice written into each OTP, so they are inputs with usual defaults.
+// Stamp duty uses the calculators' IRAS rules (window.SGDuty in site.js); due within 14 days of exercising.
+(function(){
+  var root = document.getElementById('timeline');
+  if (!root) return;
+  var DAY = 86400000;
+  var TITLES = { hdb: 'HDB Resale Timeline', private: 'Private Property Timeline', commercial: 'Commercial and Industrial Timeline' };
+  var BUYERS = { sc: 'Singapore citizen', pr: 'Permanent resident', fr: 'Foreigner' };
+  var LOANS = { hdb: 'HDB housing loan', bank: 'Bank loan', none: 'No loan' };
+  function $(id){ return document.getElementById(id); }
+  function parseDate(v){ var p = (v || '').split('-'); return p.length === 3 ? new Date(+p[0], +p[1] - 1, +p[2]) : null; }
+  function iso(d){ return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function addDays(d, n){ var x = new Date(d); x.setDate(x.getDate() + n); return x; }
+  function addWorkDays(d, n){ var x = new Date(d); while (n > 0){ x.setDate(x.getDate() + 1); var w = x.getDay(); if (w > 0 && w < 6) n--; } return x; }
+  function fmt(d){ return d.toLocaleDateString('en-SG', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }); }
+  function short(d){ return d.toLocaleDateString('en-SG', { day: 'numeric', month: 'short', year: 'numeric' }); }
+  function num(v){ var n = parseFloat(String(v == null ? '' : v).replace(/[^\d.]/g, '')); return isNaN(n) ? 0 : n; }
+  function money(n){ return 'S$' + Math.round(n).toLocaleString('en-SG'); }
+  function pct(n){ return (Math.round(n * 10) / 10) + '%'; }
+  function esc(t){ return String(t).replace(/[&<>"]/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function clamp(n, lo, hi){ return Math.max(lo, Math.min(hi, n)); }
+  function pay(amount, how){ return amount > 0 ? money(amount) + ' ' + how : ''; }
+
+  // Read a form into plain values
+  function read(kind){
+    var f = $('tl-' + kind), v = { kind: kind, f: f };
+    Array.prototype.forEach.call(f.elements, function(el){
+      if (!el.name) return;
+      v[el.name] = el.type === 'checkbox' ? el.checked : el.value;
+    });
+    v.otp = parseDate(v.date) || new Date();
+    v.price = num(v.price);
+    v.loanType = v.loanType || 'bank';
+    v.loan = v.loanType === 'none' ? 0 : Math.min(num(v.loan), v.price);
+    v.cpfAvail = kind === 'commercial' ? 0 : num(v.cpf);
+    v.legal = num(v.legal);
+    v.count = +(v.count || 1);
+    return v;
+  }
+
+  // Money: what is paid when, and how (cash or CPF OA)
+  function funding(v){
+    var res = v.kind !== 'commercial', m = {};
+    if (v.kind === 'hdb'){
+      m.optFee = clamp(num(v.optFee), 1, 1000);
+      m.exFee = clamp(num(v.exFee), 0, 5000 - m.optFee);
+      m.feeNote = num(v.optFee) > 1000 || num(v.optFee) + num(v.exFee) > 5000 ? 'HDB caps the option fee at S$1,000 and both fees together at S$5,000; the figures use the capped amounts.' : '';
+    } else {
+      m.optPct = clamp(num(v.fee), 0, 100); m.exPct = clamp(num(v.exPct), 0, 100 - m.optPct);
+      m.optFee = Math.round(v.price * m.optPct / 100); m.exFee = Math.round(v.price * m.exPct / 100);
+    }
+    m.down = Math.max(0, v.price - v.loan);
+    m.ltv = v.price ? v.loan / v.price * 100 : 0;
+    // Minimum cash: 5% of the price with a bank loan on residential property (MAS); all cash for non-residential (no CPF)
+    m.minCash = !res ? m.down : v.loanType === 'bank' ? v.price * 0.05 : 0;
+    m.upfront = m.optFee + m.exFee;
+    m.atCompletion = Math.max(0, v.price - v.loan - m.upfront);
+    var cashNeeded = Math.min(m.atCompletion, Math.max(0, m.minCash - m.upfront));
+    m.cpfUsed = res ? Math.min(v.cpfAvail, m.atCompletion - cashNeeded) : 0;
+    m.completionCash = m.atCompletion - m.cpfUsed;
+    m.bsd = window.SGDuty ? window.SGDuty.bsd(v.price, res ? 'res' : 'non') : 0;
+    m.absdRate = res && window.SGDuty ? window.SGDuty.absdRate(v.buyer || 'sc', v.count) : 0;
+    m.absd = Math.floor(v.price * m.absdRate);
+    m.gst = v.kind === 'commercial' && v.gst ? Math.round(v.price * 0.09) : 0;
+    m.totalCash = m.upfront + m.bsd + m.absd + v.legal + m.completionCash + m.gst;
+    m.totalCpf = m.cpfUsed;
+    m.total = m.totalCash + m.totalCpf;
+    return m;
+  }
+
+  // Steps for each property type. A step: { date, approx, before, who, title, text, link, pay, key }
+  function hdbSteps(v, m){
+    var otp = v.otp, expiry = addDays(otp, 21), ex = addDays(otp, clamp(num(v.ex), 1, 21));
+    var sub = addDays(ex, clamp(num(v.sub), 0, 60)), acc = addWorkDays(sub, 28), docs = addDays(acc, 21), done = addDays(acc, 56);
+    var bank = v.loanType === 'bank';
+    return [
+      { before: true, who: 'Buyer', title: 'Get your HDB Flat Eligibility (HFE) letter',
+        text: 'Apply on My Flat Dashboard. It shows whether you can buy, your CPF housing grants and HDB loan. You need a valid HFE letter before the seller can grant you an OTP.' },
+      { before: true, who: 'Seller', title: 'Register an Intent to Sell', text: 'The seller must have registered it for more than 7 days before granting an OTP.' },
+      { date: otp, who: 'Both', title: 'Seller grants the Option to Purchase (OTP)', h: 'Option to Purchase', hb: ['Expires in 21 calendar days, 4 pm'], pay: pay(m.optFee, 'cash'),
+        text: 'Option fee of S$1 to S$1,000, paid to the seller. The OTP expires 21 calendar days later, on ' + fmt(expiry) + ' at 4 pm.' },
+      { date: addWorkDays(otp, 1), who: 'Buyer', title: 'Submit a Request for Value', text: 'By the next working day, if you are using CPF savings or a housing loan.' },
+      bank ? { date: addDays(ex, -1), approx: 'By', who: 'Buyer', title: 'Accept the bank’s Letter of Offer', text: 'Its date must be on or before the day you exercise the OTP.' } : null,
+      { date: ex, who: 'Buyer', title: 'Exercise the OTP', h: 'Exercise the OTP', hb: [bank ? 'Bank Letter of Offer dated on or before this day' : 'Within the 21-day option period'], pay: pay(m.exFee, 'cash'),
+        text: 'Pay the option exercise fee to the seller. The option fee and exercise fee together are at most S$5,000.' },
+      { date: expiry, who: 'Both', title: 'OTP expires, 4 pm', h: 'OTP expires', hb: ['4 pm, 21 calendar days after the option date'], text: '21 calendar days after the option date, counting weekends and public holidays. If it is not exercised by then, the option fee is forfeited.' },
+      { date: addDays(ex, 14), who: 'Buyer', title: 'Pay stamp duty', h: 'Stamp duty due', hb: ['Within 14 days of exercising'], pay: pay(m.bsd + m.absd, 'cash'),
+        text: "Buyer's Stamp Duty " + money(m.bsd) + (m.absd ? ' and ABSD ' + money(m.absd) : '') + ', within 14 days of exercising the OTP.', link: ['calculators.html?price=' + Math.round(v.price) + '&type=res#stamp-duty', 'See the stamp duty working'] },
+      { date: sub, who: 'Both', title: 'Submit the resale application', h: 'Resale application', hb: ['Buyer and seller, within 7 days of each other'], text: 'Each side submits its portion within the days agreed in the OTP, and within 7 days of each other.' },
+      { date: acc, approx: 'By about', who: 'HDB', title: 'HDB accepts the resale application', h: 'HDB accepts', hb: ['Within 28 working days of a complete application'], text: 'Within 28 working days of a complete application with all documents (public holidays not counted here).' },
+      { date: docs, approx: 'About', who: 'Both', title: 'Endorse the resale documents and pay fees', pay: pay(v.legal, 'cash'),
+        text: 'Documents are ready about 3 weeks after acceptance. Legal and HDB fees as you entered them. HDB approves the resale once documents are endorsed and fees paid.' },
+      { date: done, approx: 'About', who: 'Both', key: true, title: 'Completion: collect your keys', h: 'Completion', hb: ['About 8 weeks after HDB accepts', 'Collect your keys'],
+        pay: [pay(m.completionCash, 'cash'), pay(m.cpfUsed, 'CPF')].filter(Boolean).join(' + '),
+        text: 'About 8 weeks from HDB’s acceptance, the earliest possible date. The rest of the price is paid by your ' + (v.loan ? 'loan (' + money(v.loan) + '), ' : '') + 'CPF OA and cash.' }
+    ].filter(Boolean);
+  }
+
+  function privateSteps(v, m, comm){
+    var otp = v.otp, optDays = clamp(num(v.days), 1, 90), expiry = addDays(otp, optDays);
+    var ex = addDays(otp, clamp(num(v.ex), 1, optDays)), weeks = clamp(num(v.weeks), 1, 52), done = addDays(ex, weeks * 7);
+    var steps = [
+      { before: true, who: 'Buyer', title: 'Get an In-Principle Approval for your loan',
+        text: 'Know how much the bank will lend before you commit, so the Letter of Offer is ready before you exercise.', link: ['calculators.html#borrow', 'Check what you can borrow'] },
+      comm ? { before: true, who: 'Buyer', title: 'Check approved use, GST and lease', text: 'Make sure your business fits the unit’s approved use, ask whether GST applies to the price, and check the remaining lease.' }
+           : { before: true, who: 'Buyer', title: 'Check your ABSD and cash position', text: 'ABSD depends on your residency and how many homes you own. Stamp duty must be paid within 14 days of exercising.' },
+      { date: otp, who: 'Both', title: 'Seller grants the Option to Purchase (OTP)', h: 'Option to Purchase', hb: ['Open ' + optDays + ' days', 'Apply for your bank loan'], pay: pay(m.optFee, 'cash'),
+        text: 'Option fee of ' + pct(m.optPct) + ' of the price, paid to the seller. The option is open for ' + optDays + ' days (as written in your OTP), to ' + fmt(expiry) + '.' },
+      v.loanType === 'bank' ? { date: addDays(ex, -1), approx: 'By', who: 'Buyer', title: 'Accept the bank’s Letter of Offer', text: 'Have your loan in place before you exercise the OTP.' } : null,
+      { date: ex, who: 'Buyer', title: 'Exercise the OTP', h: 'Exercise the OTP', hb: ['Deposit now ' + pct(m.optPct + m.exPct) + ' of the price'], pay: pay(m.exFee, 'cash'),
+        text: 'Exercise fee of ' + pct(m.exPct) + ', making a ' + pct(m.optPct + m.exPct) + ' deposit. Your lawyer holds it as stakeholder.' },
+      { date: addDays(ex, 14), who: 'Buyer', title: 'Pay stamp duty', h: 'Stamp duty due', hb: ['Within 14 days of exercising'], pay: pay(m.bsd + m.absd, 'cash'),
+        text: "Buyer's Stamp Duty " + money(m.bsd) + (m.absd ? ' and ABSD ' + money(m.absd) : comm ? ' (no ABSD on non-residential property)' : '') + ', within 14 days of exercising the OTP.',
+        link: ['calculators.html?price=' + Math.round(v.price) + '&type=' + (comm ? 'non' : 'res') + '#stamp-duty', 'See the stamp duty working'] },
+      { date: addDays(ex, 14), who: 'Seller', title: "Seller's Stamp Duty, if any",
+        text: comm ? 'Industrial property sold within 3 years of buying. Commercial property (offices, shops) has none.' : 'If sold within the holding period (up to 4 years for homes bought on or after 4 July 2025).',
+        link: ['calculators.html#sale-proceeds', 'Check Seller’s Stamp Duty'] }
+    ];
+    if (comm && v.jtc) steps.push({ date: addDays(ex, 7), approx: 'Soon after', who: 'Both', title: 'Apply for JTC’s approval', h: 'JTC approval', hb: ['Allow several weeks'],
+      text: 'For JTC-leasehold land, JTC must approve the transfer of the lease and the buyer’s intended use. Allow several weeks.' });
+    steps.push(
+      { date: addDays(done, -21), approx: 'About', who: 'Both', title: 'Lawyers prepare for completion', pay: pay(v.legal, 'cash'),
+        text: 'Title checks, loan' + (comm ? '' : ' and CPF') + ' documents, and the completion statement with the final amounts. Legal and other fees as you entered them.' },
+      { date: done, who: 'Both', key: true, title: 'Completion: collect your keys', h: 'Completion', hb: [weeks + ' weeks after exercising', 'Collect your keys'],
+        pay: [pay(m.completionCash, 'cash'), pay(m.cpfUsed, 'CPF'), m.gst ? pay(m.gst, 'GST') : ''].filter(Boolean).join(' + '),
+        text: weeks + ' weeks after exercising (as written in your OTP; usually 8 to 12 weeks' + (comm && v.jtc ? ', often longer while JTC’s approval is pending' : '') + '). The rest of the price is paid by your ' +
+          (v.loan ? 'loan (' + money(v.loan) + '), ' : '') + (comm ? 'and cash' : 'CPF OA and cash') + (m.gst ? ', plus GST at 9%' : '') + '.' }
+    );
+    return steps.filter(Boolean);
+  }
+
+  function plan(kind){
+    var v = read(kind), m = funding(v);
+    var steps = kind === 'hdb' ? hdbSteps(v, m) : privateSteps(v, m, kind === 'commercial');
+    // "Before the OTP" steps first, then by date (stable for same-day steps)
+    steps = steps.map(function(s, i){ return [s, i]; }).sort(function(a, b){
+      var x = a[0].before ? -Infinity : +a[0].date, y = b[0].before ? -Infinity : +b[0].date;
+      return x === y ? a[1] - b[1] : x - y;
+    }).map(function(p){ return p[0]; });
+    var keys = steps.filter(function(s){ return s.key; })[0];
+    return { v: v, m: m, steps: steps, done: keys.date, days: Math.round((keys.date - v.otp) / DAY) };
+  }
+
+  // Rows for the funding table and the PDF
+  function purchaseRows(p){
+    var v = p.v, rows = [['Purchase price', money(v.price)], ['Financing', LOANS[v.loanType] || 'Bank loan']];
+    if (v.loanType !== 'none') rows.push(['Loan amount', money(v.loan)]);
+    if (v.kind !== 'commercial') rows.push(['CPF OA available', money(v.cpfAvail)], ['Buyer', BUYERS[v.buyer] || BUYERS.sc], ['Homes owned after this purchase', String(v.count) + (v.count >= 3 ? ' or more' : '')]);
+    if (v.kind === 'commercial') rows.push(['GST on the price', v.gst ? 'Yes, 9%' : 'No'], ['JTC-leasehold land', v.jtc ? 'Yes' : 'No']);
+    rows.push(['Option to Purchase date', short(v.otp)]);
+    return rows;
+  }
+  function fundingRows(p){
+    var v = p.v, m = p.m, rows = [['Purchase price', money(v.price)]];
+    if (v.loan) rows.push(['Loan (' + pct(m.ltv) + ' of price)', money(v.loan)]);
+    rows.push(['Downpayment (' + pct(100 - m.ltv) + ')', money(m.down), 'hi'],
+      ['Option fee and exercise fee (cash)', money(m.upfront)],
+      ['Paid at completion: cash', money(m.completionCash)]);
+    if (v.kind !== 'commercial') rows.push(['Paid at completion: CPF OA', money(m.cpfUsed)]);
+    if (m.minCash && v.kind !== 'commercial') rows.push(['Minimum cash (5% with a bank loan)', money(m.minCash)]);
+    return rows;
+  }
+  function summaryRows(p){
+    var m = p.m, rows = [['Total cash', money(m.totalCash), 'hi'], ['Total CPF OA', money(m.totalCpf)], ['Total payments', money(m.total)],
+      ["Buyer's Stamp Duty", money(m.bsd)]];
+    if (p.v.kind !== 'commercial') rows.push(['Additional Buyer\'s Stamp Duty' + (m.absdRate ? ' (' + Math.round(m.absdRate * 100) + '%)' : ''), money(m.absd)]);
+    if (m.gst) rows.push(['GST at 9%', money(m.gst)]);
+    rows.push(['Legal and other fees', money(p.v.legal)], ['Completion', short(p.done) + ' (estimated)'], ['Duration', p.days + ' days from the OTP']);
+    return rows;
+  }
+  function table(rows){
+    return '<table class="res tl-fund">' + rows.map(function(r){ return '<tr' + (r[2] ? ' class="total"' : '') + '><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>'; }).join('') + '</table>';
+  }
+
+// The milestones for the "At a glance" horizontal timeline, with the gaps between them
+function milestones(p){
+  return p.steps.filter(function(s){ return s.h && s.date; });
+}
+function gapText(days){ return days === 0 ? 'same day' : days < 14 ? days + (days === 1 ? ' day' : ' days') : Math.round(days / 7) + ' weeks'; }
+function horizontal(p){
+  var ms = milestones(p), n = ms.length;
+  if (n < 2) return '';
+  var html = '<div class="tlh" style="--n:' + n + '">';
+  ms.forEach(function(s, i){
+    var col = i + 1, up = i % 2 === 0, notes = (s.pay ? [s.pay] : []).concat(s.hb || []);
+    html += '<div class="tlh-card ' + (up ? 'tlh-up' : 'tlh-down') + (s.key ? ' tlh-key' : '') + '" style="grid-column:' + col + ' / span 2">' +
+      '<p class="tlh-date">' + esc((s.approx && s.approx !== 'By' ? 'About ' : '') + short(s.date)) + '</p>' +
+      '<h4>' + esc(s.h) + '</h4>' +
+      (notes.length ? '<ul>' + notes.map(function(t, j){ return '<li' + (j === 0 && s.pay ? ' class="tlh-pay"' : '') + '>' + esc(t) + '</li>'; }).join('') + '</ul>' : '') +
+      '</div>';
+    html += '<span class="tlh-dot' + (s.key ? ' tlh-dot-key' : '') + '" style="grid-column:' + col + '"></span>';
+    if (i < n - 1){
+      var d = Math.round((ms[i + 1].date - s.date) / DAY);
+      html += '<span class="tlh-gap" style="grid-column:' + col + '">' + esc(gapText(d)) + '</span>';
+    }
+  });
+  html += '<span class="tlh-line" style="grid-column:1 / ' + n + '"></span>';
+  html += '<p class="tlh-span" style="grid-column:1 / ' + n + '"><span>' + esc(gapText(p.days)) + ', OTP to keys</span></p>';
+  return html + '</div>';
+}
+
+function render(kind){
+    if (!$('tl-' + kind)) return;
+    var p = plan(kind), m = p.m;
+    $('tl-' + kind + '-sum').innerHTML = 'Keys in about <strong>' + Math.round(p.days / 7) + ' weeks</strong> from the OTP: around <strong>' + esc(fmt(p.done)) + '</strong>' +
+      (kind === 'hdb' ? '<span class="tl-exp">OTP expires ' + esc(fmt(addDays(p.v.otp, 21))) + ', 4 pm</span>' : '');
+    $('tl-' + kind + '-fund').innerHTML =
+      '<div><p class="eyebrow">Funding</p>' + table(fundingRows(p)) + '</div>' +
+      '<div><p class="eyebrow">Summary</p>' + table(summaryRows(p)) + '</div>' +
+      (m.feeNote ? '<p class="calc-note tl-warn">' + esc(m.feeNote) + '</p>' : '');
+    $('tl-' + kind + '-list').innerHTML = p.steps.map(function(s){
+      var when = s.before ? 'Before the OTP' : (s.approx ? s.approx + ' ' : '') + fmt(s.date);
+      return '<li class="tl-step' + (s.before ? ' tl-before' : '') + (s.key ? ' tl-key' : '') + (s.pay ? ' tl-paid' : '') + '">' +
+        '<p class="tl-when">' + esc(when) + '</p>' +
+        '<div class="tl-body"><p class="tl-who tl-' + s.who.toLowerCase() + '">' + esc(s.who) + '</p>' +
+        '<h3>' + esc(s.title) + '</h3>' +
+        (s.pay ? '<p class="tl-money">' + esc(s.pay) + '</p>' : '') +
+        '<p class="tl-text">' + esc(s.text) + '</p>' +
+        (s.link ? '<p class="tl-link"><a href="' + esc(s.link[0]) + '">' + esc(s.link[1]) + ' →</a></p>' : '') +
+        '</div></li>';
+    }).join('');
+    var hBox = $('tl-' + kind + '-h');
+    if (hBox) hBox.innerHTML = horizontal(p);
+    // Loan amount only matters with a loan
+    var loanF = $('tl-' + kind).querySelector('[name="loan"]');
+    var pctF = $('tl-' + kind).querySelector('[name="loanPct"]');
+    if (loanF) loanF.closest('.f').hidden = p.v.loanType === 'none';
+    if (pctF) pctF.closest('.f').hidden = p.v.loanType === 'none';
+  }
+
+  // ---------- PDF, in the layout of the calculators' reports ----------
+  function buildPdf(kind){
+    var P = window.EstherPDF, p = plan(kind), plain = P.plain;
+    var doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
+    var X0 = 16, X1 = 194, BOTTOM = 280, y = 20;
+    var OLIVE = [93, 88, 57], INK = [34, 34, 34], GREY = [90, 90, 90], RULE = [215, 210, 200], TINT = [241, 236, 226];
+    function font(style, size, color, family){ doc.setFont(family || 'helvetica', style); doc.setFontSize(size); doc.setTextColor.apply(doc, color); }
+    function footer(){
+      font('normal', 7.5, GREY);
+      doc.text(plain('Prepared ' + short(new Date()) + ' | www.esthertxe.com'), X0, 290);
+      doc.text('Estimates only. Not legal, tax or financial advice.', X1, 290, { align: 'right' });
+    }
+    function room(h){ if (y + h > BOTTOM){ footer(); doc.addPage(); y = 20; } }
+    function bar(title){
+      room(16); y += 3;
+      doc.setFillColor.apply(doc, OLIVE); doc.rect(X0, y, X1 - X0, 8.5, 'F');
+      font('bold', 9.5, [248, 243, 237]); doc.text(title.toUpperCase(), X0 + 3.5, y + 5.7);
+      y += 11;
+    }
+    function rows(list){
+      list.forEach(function(r){
+        font(r[2] ? 'bold' : 'normal', 9.5, INK);
+        var label = doc.splitTextToSize(plain(r[0]), X1 - X0 - 70), h = Math.max(1, label.length) * 4.3 + 2.8;
+        room(h);
+        if (r[2]){ doc.setFillColor.apply(doc, TINT); doc.rect(X0, y, X1 - X0, h, 'F'); }
+        doc.setDrawColor.apply(doc, RULE); doc.setLineWidth(.2); doc.line(X0, y + h, X1, y + h);
+        doc.text(label, X0 + 2.5, y + 4.6);
+        font('bold', 9.5, INK); doc.text(plain(r[1]), X1 - 2.5, y + 4.6, { align: 'right' });
+        y += h;
+      });
+    }
+    // Header: title on the left, contact block on the right
+    font('bold', 17, INK); doc.text(TITLES[kind], X0, 22);
+    font('normal', 9, GREY); doc.text('From Option to Purchase to completion', X0, 28);
+    P.contact.forEach(function(l, i){ font(i ? 'normal' : 'bold', 8.5, INK); doc.text(plain(l), X1, 14 + i * 4, { align: 'right' }); });
+    doc.setDrawColor.apply(doc, OLIVE); doc.setLineWidth(.5); doc.line(X0, 39, X1, 39);
+    y = 43;
+    bar(kind === 'hdb' ? 'HDB resale purchase' : kind === 'private' ? 'Private property purchase' : 'Commercial / industrial purchase');
+    rows(purchaseRows(p));
+    bar('Funding'); rows(fundingRows(p));
+    bar('Timeline');
+    p.steps.forEach(function(s, i){
+      var when = s.before ? 'Before the OTP' : (s.approx ? s.approx + ' ' : '') + short(s.date);
+      var right = when + (s.pay ? '  |  ' + s.pay : '');
+      font('normal', 9.5, INK);
+      var label = doc.splitTextToSize(plain((i + 1) + '. ' + s.title + (s.who ? ' (' + s.who + ')' : '')), X1 - X0 - 78), h = label.length * 4.3 + 2.8;
+      room(h);
+      if (s.pay){ doc.setFillColor.apply(doc, TINT); doc.rect(X0, y, X1 - X0, h, 'F'); }
+      doc.setDrawColor.apply(doc, RULE); doc.setLineWidth(.2); doc.line(X0, y + h, X1, y + h);
+      doc.text(label, X0 + 2.5, y + 4.6);
+      font(s.pay || s.key ? 'bold' : 'normal', 9.5, INK); doc.text(plain(right), X1 - 2.5, y + 4.6, { align: 'right' });
+      y += h;
+    });
+// At a glance: the milestones on one dotted line, cards alternating above and below
+var ms = milestones(p);
+if (ms.length >= 2){
+  // (heading drawn below, once there is room for the whole diagram)
+  var n = ms.length, left = X0 + 3, right = X1 - 34, gap = (right - left) / (n - 1), cardW = Math.min(gap * 2 - 3, 46);
+  var blocks = ms.map(function(s){
+    var notes = (s.pay ? [s.pay] : []).concat(s.hb || []), lines = [];
+    lines.push({ t: (s.approx && s.approx !== 'By' ? 'About ' : '') + short(s.date), st: 'bold', sz: 6.8, c: GREY });
+    font('bold', 8.2, INK); doc.splitTextToSize(plain(s.h), cardW).forEach(function(t){ lines.push({ t: t, st: 'bold', sz: 8.2, c: s.key ? OLIVE : INK }); });
+    notes.forEach(function(nt, j){ font(j === 0 && s.pay ? 'bold' : 'normal', 6.8, INK); doc.splitTextToSize(plain(nt), cardW - 2).forEach(function(t, k){ lines.push({ t: (k ? '  ' : '- ') + t, st: j === 0 && s.pay ? 'bold' : 'normal', sz: 6.8, c: j === 0 && s.pay ? INK : GREY }); }); });
+    return lines;
+  });
+  var hOf = function(lines){ return lines.reduce(function(a, l){ return a + (l.sz > 8 ? 3.6 : 3.1); }, 0); };
+  var upH = 0, downH = 0;
+  blocks.forEach(function(b, i){ if (i % 2 === 0) upH = Math.max(upH, hOf(b)); else downH = Math.max(downH, hOf(b)); });
+  room(upH + downH + 26 + 14);   // keep the heading with the diagram
+  bar('At a glance');
+  var lineY = y + upH + 6;
+  // dotted line, gap labels, dots, cards
+  doc.setDrawColor.apply(doc, OLIVE); doc.setLineWidth(.7); doc.setLineDashPattern([0.5, 1.2], 0);
+  doc.line(left, lineY, left + gap * (n - 1), lineY);
+  ms.forEach(function(s, i){
+    var x = left + gap * i, b = blocks[i], up = i % 2 === 0, bh = hOf(b);
+    var ty = up ? lineY - 4 - bh + 2.6 : lineY + 6.5;
+    doc.setDrawColor.apply(doc, OLIVE); doc.setLineWidth(.35); doc.setLineDashPattern([0.4, 0.8], 0);
+    doc.line(x, up ? ty - 2.6 : lineY, x, up ? lineY : ty + bh - 2);
+    doc.setLineDashPattern([], 0);
+    b.forEach(function(l){ font(l.st, l.sz, l.c); doc.text(l.t, x + 1.8, ty); ty += l.sz > 8 ? 3.6 : 3.1; });
+    if (i < n - 1){
+      var d = Math.round((ms[i + 1].date - s.date) / DAY), label = gapText(d);
+      font('bold', 6.5, OLIVE); var w = doc.getTextWidth(label) + 2.4;
+      doc.setFillColor(255, 255, 255); doc.rect(x + gap / 2 - w / 2, lineY - 2, w, 4, 'F');
+      doc.text(label, x + gap / 2, lineY + 1, { align: 'center' });
+    }
+    doc.setFillColor.apply(doc, s.key ? OLIVE : [255, 255, 255]); doc.setDrawColor.apply(doc, OLIVE); doc.setLineWidth(.6);
+    doc.circle(x, lineY, s.key ? 1.8 : 1.5, 'FD');
+  });
+  var spanY = lineY + downH + 9;
+  doc.setDrawColor.apply(doc, GREY); doc.setLineWidth(.3); doc.setLineDashPattern([0.4, 0.9], 0);
+  doc.line(left, spanY, left + gap * (n - 1), spanY); doc.setLineDashPattern([], 0);
+  font('normal', 7, GREY); var sl = gapText(p.days) + ', OTP to keys', sw = doc.getTextWidth(sl) + 3;
+  doc.setFillColor(255, 255, 255); doc.rect(left + gap * (n - 1) / 2 - sw / 2, spanY - 2, sw, 4, 'F');
+  doc.text(sl, left + gap * (n - 1) / 2, spanY + 1, { align: 'center' });
+  y = spanY + 6;
+}
+
+bar('Funding summary'); rows(summaryRows(p));
+    y += 4; room(24);
+    font('normal', 8, GREY);
+    var notes = [kind === 'hdb' ? 'HDB steps, fees and periods from hdb.gov.sg. The OTP expires 21 calendar days after the option date, at 4 pm. HDB acceptance is within 28 working days of a complete application; completion is about 8 weeks after acceptance.'
+                                : 'Option fee, option period and completion date are as agreed in your OTP; the figures use the values entered.',
+                 'Stamp duty per IRAS rates. Minimum cash of 5% of the price applies with a bank loan on residential property. CPF OA cannot be used for commercial or industrial property. Legal and other fees are as entered.',
+                 P.disclaimer];
+    notes.forEach(function(n){ doc.splitTextToSize(plain(n), X1 - X0).forEach(function(l){ room(4); doc.text(l, X0, y); y += 3.7; }); y += 1.5; });
+    footer();
+    return doc;
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-tl-pdf]'), function(btn){
+    var kind = btn.getAttribute('data-tl-pdf'), hint = $(btn.getAttribute('aria-describedby')), label = btn.textContent;
+    btn.addEventListener('pointerenter', function(){ window.EstherPDF && window.EstherPDF.load().catch(function(){}); });
+    btn.addEventListener('click', function(){
+      if (!window.EstherPDF) return;
+      btn.disabled = true; btn.textContent = 'Preparing PDF…';
+      window.EstherPDF.load().then(function(){
+        buildPdf(kind).save('Esther-Txe-' + TITLES[kind].toLowerCase().replace(/[^a-z]+/g, '-') + '-' + iso(read(kind).otp) + '.pdf');
+        if (hint) hint.textContent = 'Your PDF has been downloaded. If you cannot find it, check your Downloads folder.';
+      }, function(){ if (hint) hint.textContent = 'The PDF could not be prepared. Please check your connection and try again.'; })
+      .then(function(){ btn.disabled = false; btn.textContent = label; });
+    });
+  });
+
+  ['hdb', 'private', 'commercial'].forEach(function(kind){
+    var f = $('tl-' + kind);
+    if (!f) return;
+    if (!f.date.value) f.date.value = iso(new Date());
+// Loan % and loan amount stay in step: typing one fills in the other. When the price changes,
+// whichever of the two was typed last is kept and the other is worked out again.
+var lastLoan = 'pct';
+function syncLoan(from){
+  var price = num(f.price.value), pctF = f.loanPct, amtF = f.loan;
+  if (!pctF || !amtF) return;
+  if (from === 'pct'){ lastLoan = 'pct'; amtF.value = price ? Math.round(price * clamp(num(pctF.value), 0, 100) / 100).toLocaleString('en-SG') : ''; }
+  else if (from === 'amt'){ lastLoan = 'amt'; var a = Math.min(num(amtF.value), price); pctF.value = price ? String(Math.round(a / price * 1000) / 10) : ''; }
+  else syncLoan(lastLoan);
+}
+f.addEventListener('input', function(e){
+  var n = e.target.name;
+  if (n === 'loanPct') syncLoan('pct'); else if (n === 'loan') syncLoan('amt'); else if (n === 'price') syncLoan();
+  render(kind);
+});
+    f.addEventListener('change', function(){ render(kind); });
+    f.addEventListener('submit', function(e){ e.preventDefault(); render(kind); });
+    // Tidy number fields on leaving them (1800000 -> 1,800,000)
+    Array.prototype.forEach.call(f.querySelectorAll('input[data-money]'), function(el){
+      el.addEventListener('blur', function(){ var n = num(el.value); if (n) el.value = Math.round(n).toLocaleString('en-SG'); });
+    });
+    render(kind);
+  });
+})();

@@ -388,6 +388,7 @@ module Listings
         <li><a href="/#properties">Properties</a></li>
   <li><a href="/listings.html" aria-current="page">Listings</a></li>
         <li><a href="/calculators.html">Calculators</a></li>
+        <li><a href="/timeline.html">Timeline</a></li>
         <li><a href="/#services">Services</a></li>
         <li><a href="/#process">Process</a></li>
         <li><a href="/#faq">FAQ</a></li>
@@ -583,7 +584,7 @@ module Listings
 
   def nav(shell, current)
     items = [["/#start", "Start here", nil], ["/#properties", "Properties", "properties"], ["/listings.html", "Listings", "listings"],
-             ["/calculators.html", "Calculators", nil], ["/#services", "Services", nil], ["/#faq", "FAQ", nil], ["#contact", "Contact", nil]]
+             ["/calculators.html", "Calculators", nil], ["/timeline.html", "Timeline", nil], ["/#services", "Services", nil], ["/#faq", "FAQ", nil], ["#contact", "Contact", nil]]
     links = items.map { |href, label, key| %(<li><a href="#{href}"#{key == current ? ' aria-current="page"' : ""}>#{label}</a></li>) }.join("\n  ")
     <<~N.chomp
       <nav class="nav" aria-label="Main">

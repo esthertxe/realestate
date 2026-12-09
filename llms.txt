@@ -24,6 +24,9 @@ Website: https://www.esthertxe.com/
 - Rental cashflow and yield: from one set of figures (price, loan %, tenure, rate, rent, MCST and sinking fund fees, property tax, upkeep), the monthly cashflow after the instalment, showing positive or negative cashflow and the principal portion that reduces the loan, plus gross and net rental yield before the loan.
 - Sale proceeds: cash in hand after the loan, selling costs, Seller's Stamp Duty (worked out from how long the property was owned and when it was bought: residential on or after 4 Jul 2025, residential 11 Mar 2017 to 3 Jul 2025, industrial or commercial) and any early-repayment penalty, with the CPF refund shown separately.
 
+## Property timeline: https://www.esthertxe.com/timeline.html
+From the Option to Purchase to completion for HDB resale, private and commercial or industrial property: the date of each step (HDB OTP expires 21 calendar days after the option date at 4 pm; stamp duty within 14 days of exercising; HDB accepts the resale application within 28 working days; completion about 8 weeks after acceptance), who does it, and what is paid in cash or CPF OA, with funding, stamp duty and a downloadable PDF.
+
 ## Sale and lease by property type
 - Residential (HDB flats, executive condominiums, private homes): https://www.esthertxe.com/residential.html
 - Industrial (factories, warehouses, other industrial space): https://www.esthertxe.com/industrial.html

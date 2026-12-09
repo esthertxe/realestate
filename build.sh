@@ -62,8 +62,8 @@ ruby -E UTF-8 -r ./src/listings.rb -e 'Listings.resize_photos; JTC.refresh'
 # Build each page: pull in the shared CSS/JS, inline images (and set real width/height),
 # and fill the For sale / For lease columns of the property-type pages with listing cards
 # SKIP_INDEX=1 (GitHub job): the homepage needs the photos in assets/, which stay on the Mac
-PAGES="index calculators residential industrial commercial"
-[ "${SKIP_INDEX:-}" = 1 ] && PAGES="calculators residential industrial commercial"
+PAGES="index calculators timeline residential industrial commercial"
+[ "${SKIP_INDEX:-}" = 1 ] && PAGES="calculators timeline residential industrial commercial"
 for PAGE in $PAGES; do
 ruby -E UTF-8 -r ./src/listings.rb -e '
   require "base64"

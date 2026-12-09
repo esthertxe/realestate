@@ -472,6 +472,13 @@
     Array.prototype.forEach.call(document.querySelectorAll('.hero, .page-head, .contact, .foot'), function(el){ io.observe(el); });
   }
 
+  // Shared with the Timeline page (src/timeline.js): the same stamp duty rules and PDF helpers as the calculators
+  window.SGDuty = {
+    bsd: function(price, type){ return bsd(price, BSD[type === 'non' ? 'non' : 'res']); },
+    absdRate: function(buyer, count){ return (ABSD[buyer] || ABSD.sc)[Math.max(1, Math.min(3, count)) - 1]; }
+  };
+  window.EstherPDF = { load: loadPdfLib, contact: CONTACT_LINES, disclaimer: DISCLAIMER, plain: plain };
+
   // Calculators opened from a listing: calculators.html?price=1850000&type=res&rent=4500#stamp-duty
   (function(){
     if (!$('duty') || !window.URLSearchParams) return;
