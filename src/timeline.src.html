@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Property Timeline, Singapore | Esther Txe</title>
-<meta name="description" content="Timeline for buying property in Singapore: HDB resale, private and commercial or industrial, from the Option to Purchase to completion, with the date of each step and what is paid.">
+<meta name="description" content="Timeline for buying property in Singapore: HDB resale, private resale, new launch condos and commercial or industrial, from the Option to Purchase to completion, with the date of each step and what is paid.">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <meta name="author" content="Esther Txe">
 <link rel="canonical" href="https://www.esthertxe.com/timeline.html">
@@ -17,14 +17,14 @@
 <meta property="og:site_name" content="Esther Txe, Property Advisor">
 <meta property="og:locale" content="en_SG">
 <meta property="og:title" content="Property Timeline, Singapore | Esther Txe">
-<meta property="og:description" content="Timeline for buying property in Singapore: HDB resale, private and commercial or industrial, from the Option to Purchase to completion, with the date of each step and what is paid.">
+<meta property="og:description" content="Timeline for buying property in Singapore: HDB resale, private resale, new launch condos and commercial or industrial, from the Option to Purchase to completion, with the date of each step and what is paid.">
 <meta property="og:image" content="https://www.esthertxe.com/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Sepia portrait of Esther Txe, property advisor in Singapore, seated in an armchair">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Property Timeline, Singapore | Esther Txe">
-<meta name="twitter:description" content="Timeline for buying property in Singapore: HDB resale, private and commercial or industrial, from the Option to Purchase to completion, with the date of each step and what is paid.">
+<meta name="twitter:description" content="Timeline for buying property in Singapore: HDB resale, private resale, new launch condos and commercial or industrial, from the Option to Purchase to completion, with the date of each step and what is paid.">
 <meta name="twitter:image" content="https://www.esthertxe.com/og-image.jpg">
 <script type="application/ld+json">
 {
@@ -35,7 +35,7 @@
       "@id": "https://www.esthertxe.com/timeline.html#webpage",
       "url": "https://www.esthertxe.com/timeline.html",
       "name": "Property Timeline, Singapore | Esther Txe",
-      "description": "Timeline for buying property in Singapore: HDB resale, private and commercial or industrial, from the Option to Purchase to completion, with the date of each step and what is paid.",
+      "description": "Timeline for buying property in Singapore: HDB resale, private resale, new launch condos and commercial or industrial, from the Option to Purchase to completion, with the date of each step and what is paid.",
       "inLanguage": "en-SG",
       "dateModified": "2026-12-09",
       "author": {"@id": "https://www.esthertxe.com/#esther-txe"},
@@ -72,6 +72,7 @@
   <li><a href="listings.html">Listings</a></li>
   <li><a href="calculators.html">Calculators</a></li>
   <li><a href="timeline.html" aria-current="page">Timeline</a></li>
+  <li><a href="timeline.html">Timeline</a></li>
   <li><a href="index.html#services">Services</a></li>
   <li><a href="index.html#process">Process</a></li>
   <li><a href="index.html#faq">FAQ</a></li>
@@ -86,7 +87,7 @@
     <div class="page-title">
       <p class="crumbs"><a href="index.html">Home</a> <span aria-hidden="true">/</span> Timeline</p>
       <h1>Property timeline <em>for Singapore</em></h1>
-      <p class="page-lead">Every step from the Option to Purchase to collecting your keys, for HDB resale, private and commercial or industrial property, with the dates worked out for you.</p>
+      <p class="page-lead">Every step from the Option to Purchase to collecting your keys, for HDB resale, private resale, new launch and commercial or industrial property, with the dates worked out for you.</p>
       <p><span class="cea-chip">CEA Registration No. R060284E</span> <span class="cea-chip">List International Realty Pte Ltd · L3010762D</span></p>
     </div>
   </div>
@@ -106,7 +107,8 @@
 
       <div class="tablist" role="tablist" aria-label="Property type">
         <button class="tab" role="tab" id="tab-tl-hdb" aria-controls="tl-hdb-panel" aria-selected="true" tabindex="0">HDB resale</button>
-        <button class="tab" role="tab" id="tab-tl-private" aria-controls="tl-private-panel" aria-selected="false" tabindex="-1">Private</button>
+        <button class="tab" role="tab" id="tab-tl-private" aria-controls="tl-private-panel" aria-selected="false" tabindex="-1">Private resale</button>
+        <button class="tab" role="tab" id="tab-tl-launch" aria-controls="tl-launch-panel" aria-selected="false" tabindex="-1">New launch</button>
         <button class="tab" role="tab" id="tab-tl-commercial" aria-controls="tl-commercial-panel" aria-selected="false" tabindex="-1">Commercial / industrial</button>
       </div>
 
@@ -139,6 +141,20 @@
         <div class="tlh-scroll" id="tl-private-h" tabindex="0" aria-label="Timeline at a glance"></div>
         <div class="tool-pdf"><button class="btn btn-olive pdf-btn" type="button" data-tl-pdf="private" aria-describedby="tl-private-hint">Download as PDF</button><p class="pdf-hint" id="tl-private-hint" aria-live="polite">The timeline, funding and summary, with your figures.</p></div>
         <p class="calc-note">Option fee, option period and completion date are agreed in each OTP; the defaults are usual practice. With a bank loan, at least 5% of the price must be paid in cash. Stamp duty per <a href="https://www.iras.gov.sg/taxes/stamp-duty/for-property/buying-or-acquiring-property" rel="noopener">IRAS</a>, due within 14 days of exercising.</p>
+      </div>
+      <div class="tl-panel" role="tabpanel" id="tl-launch-panel" aria-labelledby="tab-tl-launch" hidden>
+        <form class="calc tl-form" id="tl-launch" onsubmit="return false">
+          <fieldset class="grp"><legend>Dates</legend><div class="fields"><div class="f"><label for="l-date">Option to Purchase (booking) date</label><input id="l-date" name="date" type="date" value="" autocomplete="off"></div><div class="f"><label for="l-sign">Sign the S&P, days after the OTP</label><input id="l-sign" name="sign" inputmode="decimal" value="21" autocomplete="off"></div><div class="f"><label for="l-top">Expected TOP (from the developer)</label><input id="l-top" name="top" type="month" value="" autocomplete="off"></div><div class="f"><label for="l-stage">Construction already completed</label><span class="sel"><select id="l-stage" name="stage"><option value="">Not started</option><option value="foundation">Foundation</option><option value="framework">Framework</option><option value="walls">Partition walls</option><option value="ceiling">Roof and ceiling</option><option value="doors">Doors, windows and wiring</option><option value="carpark">Car park and roads</option></select></span></div></div></fieldset>
+          <fieldset class="grp"><legend>Purchase and financing</legend><div class="fields"><div class="f"><label for="l-price">Purchase price (S$)</label><input id="l-price" name="price" inputmode="numeric" data-money value="2,000,000" autocomplete="off"></div><div class="f"><label for="l-lt">Financing</label><span class="sel"><select id="l-lt" name="loanType"><option value="bank">Bank loan</option><option value="none">No loan</option></select></span></div><div class="f"><label for="l-loanpct">Loan (% of price)</label><input id="l-loanpct" name="loanPct" inputmode="decimal" value="75" autocomplete="off"></div><div class="f"><label for="l-loan">Loan amount (S$)</label><input id="l-loan" name="loan" inputmode="numeric" data-money value="1,500,000" autocomplete="off"></div><div class="f"><label for="l-cpf">CPF OA to use (S$)</label><input id="l-cpf" name="cpf" inputmode="numeric" data-money value="200,000" autocomplete="off"></div></div></fieldset>
+          <fieldset class="grp"><legend>Fees and stamp duty</legend><div class="fields"><div class="f"><label for="l-legal">Legal and other fees (S$)</label><input id="l-legal" name="legal" inputmode="numeric" data-money value="3,000" autocomplete="off"></div><div class="f"><label for="l-buyer">Buyer</label><span class="sel"><select id="l-buyer" name="buyer"><option value="sc">Singapore citizen</option><option value="pr">Permanent resident</option><option value="fr">Foreigner</option></select></span></div><div class="f"><label for="l-count">Homes owned after this purchase</label><span class="sel"><select id="l-count" name="count"><option value="1">1 (this is the first)</option><option value="2">2</option><option value="3">3 or more</option></select></span></div></div></fieldset>
+          <p class="tl-sum" id="tl-launch-sum" aria-live="polite"></p>
+        </form>
+        <div class="tl-fund-grid" id="tl-launch-fund" aria-live="polite"></div>
+        <ol class="tl" id="tl-launch-list"></ol>
+        <h3 class="eyebrow tlh-title">At a glance</h3>
+        <div class="tlh-scroll" id="tl-launch-h" tabindex="0" aria-label="Timeline at a glance"></div>
+        <div class="tool-pdf"><button class="btn btn-olive pdf-btn" type="button" data-tl-pdf="launch" aria-describedby="tl-launch-hint">Download as PDF</button><p class="pdf-hint" id="tl-launch-hint" aria-live="polite">The timeline, funding and summary, with your figures.</p></div>
+        <p class="calc-note">Payment schedule per the Housing Developers Rules (normal progressive payment scheme): 5% booking fee in cash, 15% within 8 weeks of the OTP, then each construction stage within 14 days of the developer’s notice. Stage dates are estimates between the OTP and the expected TOP. Your cash and CPF pay until the downpayment is used up; then the loan pays. Seller’s Stamp Duty applies for 4 years from signing the S&P.</p>
       </div>
       <div class="tl-panel" role="tabpanel" id="tl-commercial-panel" aria-labelledby="tab-tl-commercial" hidden>
         <form class="calc tl-form" id="tl-commercial" onsubmit="return false">
