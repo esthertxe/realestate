@@ -1,0 +1,26 @@
+// Crops a colour photo and gives it the site's soft sepia tone (macOS Core Image; run with osascript).
+// Usage: osascript -l JavaScript src/sepia.jxa IN.jpg OUT.jpg X Y W H WIDTH [SEPIA] [WARM]
+//   X Y W H: crop in pixels from the top-left of the original; WIDTH: output width in pixels
+//   SEPIA: strength of the warm tint (default 0.32); WARM: extra lift for red/green in the mid-tones (default 0.012)
+ObjC.import('CoreImage'); ObjC.import('AppKit');
+function run(a){
+  var inP = a[0], outP = a[1], x = +a[2], y = +a[3], w = +a[4], h = +a[5], width = +a[6];
+  var sepia = a[7] ? +a[7] : 0.32, warm = a[8] ? +a[8] : 0.012;
+  var img = $.CIImage.imageWithContentsOfURL($.NSURL.fileURLWithPath(inP));
+  var H = img.extent.size.height;
+  img = img.imageByCroppingToRect($.CGRectMake(x, H - y - h, w, h));            // Core Image measures from the bottom
+  img = img.imageByApplyingTransform($.CGAffineTransformMakeTranslation(-x, -(H - y - h)));
+  function f(name, params){ var flt = $.CIFilter.filterWithName(name); flt.setValueForKey(img, 'inputImage');
+    Object.keys(params).forEach(function(k){ flt.setValueForKey(params[k], k); }); img = flt.outputImage; }
+  f('CIColorControls', { inputSaturation: $.NSNumber.numberWithDouble(0), inputContrast: $.NSNumber.numberWithDouble(0.96), inputBrightness: $.NSNumber.numberWithDouble(-0.015) });
+  f('CISepiaTone', { inputIntensity: $.NSNumber.numberWithDouble(sepia) });
+  // keep highlights close to neutral, like the existing photos: pull blue back slightly less than red/green gain
+  f('CIColorMatrix', { inputRVector: $.CIVector.vectorWithXYZW(1, 0, 0, 0), inputGVector: $.CIVector.vectorWithXYZW(0, 1, 0, 0),
+                       inputBVector: $.CIVector.vectorWithXYZW(0, 0, 1.02, 0), inputBiasVector: $.CIVector.vectorWithXYZW(warm, warm * 0.2, 0, 0) });
+  var scale = width / w;
+  f('CILanczosScaleTransform', { inputScale: $.NSNumber.numberWithDouble(scale), inputAspectRatio: $.NSNumber.numberWithDouble(1) });
+  var rep = $.NSBitmapImageRep.alloc.initWithCIImage(img);
+  var props = $.NSDictionary.dictionaryWithObjectForKey($.NSNumber.numberWithDouble(0.82), $.NSImageCompressionFactor);
+  rep.representationUsingTypeProperties($.NSBitmapImageFileTypeJPEG, props).writeToFileAtomically(outP, true);
+  return outP;
+}

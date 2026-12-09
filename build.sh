@@ -48,6 +48,11 @@ if [ -f "$A/villa-dusk.jpg" ]; then
   jpg "$B/villa.jpg" "$B/villa.jpg" 85
 fi
 
+# About section portrait: Esther_015.jpg (colour, in Photos/) cropped 4:5 and given the site's soft sepia tone
+if [ -f "Photos/Esther_015.jpg" ] && { [ ! -f "$B/about.jpg" ] || [ "Photos/Esther_015.jpg" -nt "$B/about.jpg" ] || [ src/sepia.jxa -nt "$B/about.jpg" ]; }; then
+  osascript -l JavaScript src/sepia.jxa "$PWD/Photos/Esther_015.jpg" "$PWD/$B/about.jpg" 175 290 1150 1438 680 0.12 0.025 >/dev/null
+fi
+
 # Card photos for "I'm selling" and "I'm investing" (PNG originals in Photos/, kept local)
 for N in 1 2; do
   SRC="Photos/Esthertxe Singapore Property $N.png"
