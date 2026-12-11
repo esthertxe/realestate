@@ -90,3 +90,13 @@ How the rows are read:
 - `addresses`: street addresses for buildings whose name doesn't include one
 
 The JTC rental and price index charts come from SingStat (tables M212171 and M212181). The build refreshes them automatically once a week and keeps a copy in `data/`.
+
+## Esther's own listings (the sheet's "Own" tabs)
+
+Every tab of the listings Google Sheet whose name starts with "Own" (now "OWN Resi" and "Own Comm/Indus") is read by `src/own.rb`, one listing per row:
+
+- The GitHub job pulls them every 6 hours with the REIT units, and so does `./build.sh` on the Mac (link in the Keychain: service `esthertxe-site`, account `sheet-url`). Add, change or delete a row in the sheet and the site follows.
+- `listings/own.csv` is the published copy. The Unit and Picture Folder columns are left out, and remark phrases with a unit number (a "#" followed by floor and unit) are dropped, because this repository is public.
+- Page addresses are building, size and deal, e.g. `/residential/kew-gate-2271-sqft-for-sale.html`. A tab with "Resi" in its name goes under Residential; otherwise industrial types (B1, B2, warehouse, factory, business park) go under Industrial and the rest under Commercial.
+- Photos: the Picture Folder column names a folder on the Mac, e.g. `NEW/Own Listings/Resi/<listing folder>`. A Mac build copies it to `assets/listings/<slug>/` and resizes it into `img/listings/<slug>/`. A folder is copied again only when its files change, so photos tidied in `assets/listings/<slug>/` stay. GitHub can't see the Mac, so a new listing's photos appear after the next build on the Mac.
+- `listings/own-text.json` holds hand-written wording per page address (description, highlights, photo descriptions, address, MRT). The description, highlights, MRT and availability text are used only while the sheet's Remarks match its `remarks` field; after the Remarks change, the page is written from the sheet. Prices, sizes and dates always come from the sheet.

@@ -12,3 +12,6 @@ commercial/_*.html
 
 # REIT vacancy PDFs (landlord data, never commit)
 REITS/
+
+# Original photos of Esther's own listings (folder names include unit numbers): only resized copies in img/listings/ are published
+Own Listings/

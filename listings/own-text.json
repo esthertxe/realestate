@@ -1,0 +1,91 @@
+{
+  "_about": "Hand-written wording for the listings in the sheet's Own tabs, by page address (see src/own.rb). description, summary, highlights, mrt and available are used only while the sheet's Remarks still match \"remarks\"; prices, sizes and dates always come from the sheet.",
+  "kew-gate-2271-sqft-for-sale": {
+    "remarks": "Flexible Timeline, house was fully renovated in 2022. Developer: Kew Park Pte Ltd (Far East Organization). 3-storey cluster houses with basement car park; land area 4,352 sqm; 99 yrs from 3 Feb 1994. Near Tanah Merah MRT (~0.7 km) and Bedok South MRT (TEL); Temasek Primary ~0.6 km; Bedok Mall nearby.",
+    "address": "Limau Gardens",
+    "district": "Bedok · Tanah Merah",
+    "mrt": "Tanah Merah MRT, about 0.7 km; Bedok South MRT (Thomson–East Coast Line)",
+    "available": "Flexible timeline",
+    "tenure": "99-year leasehold from 3 February 1994",
+    "highlights": [
+      "Fully renovated in 2022",
+      "3 storeys with basement car park",
+      "South-facing main door",
+      "Only 31 units"
+    ],
+    "description": [
+      "A 3-storey cluster house in Kew Gate, fully renovated in 2022, with 4 bedrooms and 4 bathrooms over about 2,271 sq ft. The seller's timeline is flexible.",
+      "Kew Gate was developed by Kew Park Pte Ltd (Far East Organization) and completed in 1997: 31 cluster houses with a basement car park, on 4,352 sqm of land. The lease is 99 years from 3 February 1994. The maintenance fee (MCST) is S$450 a month.",
+      "Tanah Merah MRT is about 0.7 km away and Bedok South MRT (Thomson–East Coast Line) is nearby. Temasek Primary School is about 0.6 km away, and Bedok Mall is close by."
+    ],
+    "photo_alts": [
+      "Double-height living and dining room opening onto the garden, with a staircase to the upper floors",
+      "Kitchen with patterned tiles looking through to the living room and garden",
+      "Kitchen with patterned tile wall, hob, hood and built-in oven",
+      "Garden with lawn and breeze-block wall beside the living room",
+      "Folding glass doors from the living room to the garden",
+      "Study with a black-framed window and bookshelf",
+      "Bedroom with full-height windows",
+      "Bedroom with sheer curtains and a balcony door",
+      "Bathroom with a sliding frosted-glass door"
+    ]
+  },
+  "wallich-residences-1755-sqft-for-sale": {
+    "remarks": "3 Wallich Street. Developer: GuocoLand. 181 units on levels 39-64 of Guoco Tower (Tanjong Pagar Centre), Singapore's tallest building; 99 yrs from 21 Feb 2011. Direct underground link to Tanjong Pagar MRT (EW15); hotel-style concierge.",
+    "address": "3 Wallich Street",
+    "district": "Tanjong Pagar",
+    "mrt": "Tanjong Pagar MRT (EW15), direct underground link",
+    "tenure": "99-year leasehold from 21 February 2011",
+    "highlights": [
+      "In Guoco Tower",
+      "Direct link to Tanjong Pagar MRT",
+      "Hotel-style concierge",
+      "181 units"
+    ],
+    "description": [
+      "A 1,755 sq ft home at Wallich Residences, 3 Wallich Street, by GuocoLand. The 181 homes sit on levels 39 to 64 of Guoco Tower (Tanjong Pagar Centre), Singapore's tallest building.",
+      "The lease is 99 years from 21 February 2011, and the building was completed in 2017. There is a direct underground link to Tanjong Pagar MRT (EW15) and a hotel-style concierge.",
+      "Facilities are spread over 4 levels, with an infinity pool, dipping pool, jacuzzi, steam room, gym, library, theatrette and BBQ pits."
+    ]
+  },
+  "wallich-residences-1755-sqft-for-lease": {
+    "remarks": "Monthly rent; Asking PSF is per sq ft per month. 3 Wallich Street. Developer: GuocoLand. 181 units on levels 39-64 of Guoco Tower (Tanjong Pagar Centre), Singapore's tallest building; 99 yrs from 21 Feb 2011. Direct underground link to Tanjong Pagar MRT (EW15); hotel-style concierge.",
+    "address": "3 Wallich Street",
+    "district": "Tanjong Pagar",
+    "mrt": "Tanjong Pagar MRT (EW15), direct underground link",
+    "tenure": "99-year leasehold from 21 February 2011",
+    "highlights": [
+      "In Guoco Tower",
+      "Direct link to Tanjong Pagar MRT",
+      "Hotel-style concierge",
+      "181 units"
+    ],
+    "description": [
+      "A 1,755 sq ft home for lease at Wallich Residences, 3 Wallich Street, by GuocoLand. The 181 homes sit on levels 39 to 64 of Guoco Tower (Tanjong Pagar Centre), Singapore's tallest building.",
+      "The building was completed in 2017. There is a direct underground link to Tanjong Pagar MRT (EW15) and a hotel-style concierge.",
+      "Facilities are spread over 4 levels, with an infinity pool, dipping pool, jacuzzi, steam room, gym, library, theatrette and BBQ pits."
+    ]
+  },
+  "oxley-bizhub-2-1023-sqft-for-lease": {
+    "remarks": "Developer: Oxley Ascend Realty Pte Ltd. BCA Green Mark GoldPlus (2015). About 8 min walk to Tai Seng MRT (CC11); MacPherson MRT (CC10/DT26) also nearby.",
+    "address": "62 Ubi Road 1",
+    "district": "Ubi · Tai Seng",
+    "mrt": "Tai Seng MRT (CC11), about 8 minutes' walk; MacPherson MRT (CC10/DT26) nearby",
+    "tenure": "60-year leasehold from 10 June 2011",
+    "highlights": [
+      "B1 zoning",
+      "BCA Green Mark GoldPlus",
+      "8 minutes to Tai Seng MRT"
+    ],
+    "description": [
+      "A 1,023 sq ft B1 industrial unit at Oxley Bizhub 2, 62 Ubi Road 1.",
+      "The development was built by Oxley Ascend Realty Pte Ltd and completed in 2015, with 271 units including a staff canteen. It holds the BCA Green Mark GoldPlus award (2015). The lease is 60 years from 10 June 2011.",
+      "Tai Seng MRT (CC11) is about 8 minutes' walk away, and MacPherson MRT (CC10/DT26) is also nearby."
+    ],
+    "photo_alts": [
+      "Open-plan office area with desks and monitors",
+      "Meeting room with a table and six chairs",
+      "Carpeted room with a partition wall"
+    ]
+  }
+}

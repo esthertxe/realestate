@@ -10,6 +10,7 @@ require "cgi"
 require "date"
 require "fileutils"
 require_relative "space"
+require_relative "own"
 require_relative "jtc"
 
 module Listings
@@ -46,7 +47,7 @@ module Listings
   end
 
   def load(preview)
-    Dir.glob("listings/*.json").reject { |f| File.basename(f) == "space-config.json" }.sort.map { |f|
+    Dir.glob("listings/*.json").reject { |f| %w[space-config.json own-text.json].include?(File.basename(f)) }.sort.map { |f|
       next if File.basename(f).start_with?("_") && !preview
       l = JSON.parse(File.read(f, encoding: "UTF-8"))
       l["slug"] ||= File.basename(f, ".json")
@@ -59,7 +60,14 @@ module Listings
           "alt" => (l["photo_alts"] || [])[i] || "Photo #{i + 1} of #{l["name"]}" }
       }
       l
-    }.compact + Space.load
+    }.compact + Own.load.map { |l|
+      l["photos"] = Dir.glob("img/listings/#{l["slug"]}/*.jpg").sort.each_with_index.map { |p, i|
+        d = SIPS ? `sips -g pixelWidth -g pixelHeight "#{p}"` : ""
+        { "src" => "/" + p, "w" => d[/pixelWidth: (\d+)/, 1] || "1600", "h" => d[/pixelHeight: (\d+)/, 1] || "1200",
+          "alt" => (l["photo_alts"] || [])[i] || "Photo #{i + 1} of #{l["name"]}" }
+      }
+      l
+    } + Space.load
   end
 
   def path(l) "/#{l["type"]}/#{l["slug"]}.html" end
@@ -160,6 +168,9 @@ module Listings
     rows << ["Tenure", l["tenure"]]
     rows << ["Completed (TOP)", l["top"]]
     rows << ["Furnishing", l["furnishing"]]
+    rows << ["Main door facing", l["facing"]]
+    rows << ["Maintenance (MCST)", l["mcst"] ? "#{money(l["mcst"])} a month" : nil]
+    rows << ["Units in the development", l["units_total"]]
     rows << ["Lease term", l["lease_months"] ? "#{l["lease_months"]} months" : nil] if lease?(l)
     rows << ["Available from", l["available"]]
     rows << ["District", l["district"]]

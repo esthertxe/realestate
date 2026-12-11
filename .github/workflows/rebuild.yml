@@ -1,6 +1,7 @@
 # Rebuilds the listings from the Google Sheet every 6 hours, or straight away from the Actions tab (Run workflow).
 # Secrets (Settings > Secrets and variables > Actions): SHEET_CSV_URL, ONEMAP_EMAIL, ONEMAP_PASSWORD, LTA_KEY.
-# The homepage is not rebuilt here: it needs the photos that stay on the Mac (assets/).
+# Also pulls the "Own …" tabs (Esther's own listings, src/own.rb) from the same sheet.
+# The homepage is not rebuilt here: it needs the photos that stay on the Mac (assets/). So do new own-listing photos.
 name: Rebuild listings
 
 on:

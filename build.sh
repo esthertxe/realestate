@@ -10,6 +10,21 @@ if [ -n "${SHEET_CSV_URL:-}" ]; then
   ruby -E UTF-8 -r ./src/space.rb -e 'Space.pull_sheet(ENV["SHEET_CSV_URL"])'
 fi
 
+# Esther's own listings, from the sheet's "Own …" tabs (src/own.rb). On GitHub the link is the SHEET_CSV_URL secret;
+# on the Mac it is in the Keychain (service esthertxe-site, account sheet-url). If the sheet can't be reached, the last
+# listings/own.csv is used.
+OWN_URL="${SHEET_CSV_URL:-}"
+if [ -z "$OWN_URL" ] && command -v security >/dev/null 2>&1; then
+  OWN_URL=$(security find-generic-password -s esthertxe-site -a sheet-url -w 2>/dev/null || true)
+fi
+if [ -n "$OWN_URL" ]; then
+  ruby -E UTF-8 -r ./src/own.rb -e 'Own.pull(ARGV[0])' "$OWN_URL" || echo "Own listings: sheet not reachable, keeping listings/own.csv"
+fi
+# Mac only: copy each row's Picture Folder into assets/listings/<slug>/ (resized into img/listings/ below)
+if [ "$(uname)" = Darwin ]; then
+  ruby -E UTF-8 -r ./src/own.rb -e 'Own.photos'
+fi
+
 w(){ sips -g pixelWidth  "$1" | awk '/pixelWidth/{print $2}'; }
 h(){ sips -g pixelHeight "$1" | awk '/pixelHeight/{print $2}'; }
 jpg(){ sips -s format jpeg -s formatOptions "${3:-80}" "$1" --out "$2" >/dev/null; }
