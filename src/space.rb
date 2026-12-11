@@ -103,6 +103,15 @@ module Space
     "Industrial space"
   end
 
+# Unit numbers are not published: drop any phrase in the remarks that mentions one (e.g. "#01-01/04 & #03-01 to be leased together")
+UNIT_NO = /#\s?[A-Z]?\d{1,2}\s?-\s?\d/i
+def strip_units(text)
+  return nil unless text
+  parts = text.split(/(?<=[.;!])\s+|\s+-\s+/).map(&:strip).reject { |p| p.empty? || p =~ UNIT_NO }
+  out = parts.map { |p| p.sub(/[.;]\z/, "") }.join(". ")
+  out.empty? ? nil : out + "."
+end
+
   def availability(v)
     s = clean(v)
     return [nil, "available"] unless s
@@ -165,14 +174,14 @@ module Space
       sqft = size.round
       avail, status = availability(r["Availability"])
       page = commercial?(short) ? "commercial" : "industrial"
-      base = slugify("#{short} #{unit}")[0, 80].sub(/-+\z/, "")
+      base = slugify("#{short} #{sqft} sqft")[0, 80].sub(/-+\z/, "")
       used[base] = (used[base] || 0) + 1
       slug = used[base] > 1 ? "#{base}-#{used[base]}" : base
-      remarks = clean(r["Remarks"])
+      remarks = strip_units(clean(r["Remarks"]))
       photos = clean(r.find { |k, _| k.to_s =~ /\APhotos/ }&.last).to_s.split(/[\s,]+/).select { |u| u =~ /\Ahttps?:\/\// }.map { |u|
         id = u[/(?:\/d\/|id=)([\w-]{20,})/, 1]
         src = u.include?("drive.google") && id ? "https://drive.google.com/thumbnail?id=#{id}&sz=w1600" : u
-        { "src" => src, "w" => "1600", "h" => "1200", "alt" => "#{short} #{unit}".strip }
+        { "src" => src, "w" => "1600", "h" => "1200", "alt" => short }
       }
       specs = [
         ["Zoning", zoning],
@@ -189,7 +198,7 @@ module Space
       list << {
         "space" => true, "slug" => slug, "type" => page, "deal" => "lease", "status" => status,
         "building" => short, "building_full" => name, "unit" => unit,
-        "name" => [short, unit].reject(&:empty?).join(", "),
+        "name" => "#{short}, #{sqft.to_s.reverse.scan(/\d{1,3}/).join(",").reverse} sq ft",   # no unit number on the site
         "subtype" => sub, "type_detail" => type_raw, "zoning" => zoning,
         "address" => addr, "region" => clean(r["Area"]), "size_sqft" => sqft,
         "psf" => psf, "price" => psf ? (psf * sqft).round : 0,

@@ -101,7 +101,7 @@ module Listings
           <p class="listing-tags">#{tags}#{badge}</p>
           #{save_btn(l)}
           <h4><a href="#{path(l)}">#{h(l["building"])}</a></h4>
-          <p class="listing-unit">#{h(l["unit"])} · #{num(l["size_sqft"])} sq ft</p>
+          <p class="listing-unit">#{num(l["size_sqft"])} sq ft</p>
           <p class="listing-price">#{h(price_text(l))}</p>
           <p class="listing-meta">#{h([l["psf"] ? psf(l) : nil, l["available"]].compact.join(" · "))}</p>
         </article>
@@ -243,9 +243,9 @@ module Listings
     deal_word = lease?(l) ? "For lease" : "For sale"
     url = SITE + path(l)
     if l["space"]
-      title = "#{l["name"]}, #{l["subtype"]} for lease, #{num(l["size_sqft"])} sq ft | Esther Txe"
-      desc = "#{l["subtype"]} for lease at #{[l["building"], l["address"]].compact.uniq.join(", ")}, unit #{l["unit"]}: #{num(l["size_sqft"])} sq ft, #{price_text(l).sub(" / month", " a month")}. #{l["available"] ? "Available: #{l["available"]}. " : ""}Esther Txe, CEA R060284E."
-      wa = "https://wa.me/6588008787?text=" + enc("Hi Esther, I'm interested in #{l["building"]} #{l["unit"]} (#{num(l["size_sqft"])} sq ft, #{l["subtype"].downcase}). Is it still available?")
+      title = "#{l["building"]}: #{l["subtype"]} for lease, #{num(l["size_sqft"])} sq ft | Esther Txe"
+      desc = "#{l["subtype"]} for lease at #{[l["building"], l["address"]].compact.uniq.join(", ")}: #{num(l["size_sqft"])} sq ft, #{price_text(l).sub(" / month", " a month")}. #{l["available"] ? "Available: #{l["available"]}. " : ""}Esther Txe, CEA R060284E."
+      wa = "https://wa.me/6588008787?text=" + enc("Hi Esther, I'm interested in #{l["building"]} (#{num(l["size_sqft"])} sq ft, #{l["subtype"].downcase}). Is it still available?")
     else
       title = "#{l["name"]}, #{l["subtype"]} #{deal_word.downcase}, #{price_text(l)} | Esther Txe"
       desc = l["summary"] || "#{l["subtype"]} #{deal_word.downcase} at #{l["address"]}: #{price_text(l)}. #{meta_line(l)}. Esther Txe, CEA R060284E."
@@ -272,7 +272,7 @@ module Listings
     highlights = (l["highlights"] || []).map { |x| "<li>#{h(x)}</li>" }.join
     paras = (l["description"] || []).dup
     if l["space"]
-      paras.unshift("#{l["subtype"]}#{l["subtype"] =~ /space\z/i ? "" : " space"} of #{num(l["size_sqft"])} sq ft at #{[l["building"], l["address"]].compact.uniq.join(", ")}, unit #{l["unit"]}#{l["zoning"] ? ", zoned #{l["zoning"]}" : ""}#{l["region"] ? ", in the #{l["region"]} region" : ""}.")
+      paras.unshift("#{l["subtype"]}#{l["subtype"] =~ /space\z/i ? "" : " space"} of #{num(l["size_sqft"])} sq ft at #{[l["building"], l["address"]].compact.uniq.join(", ")}#{l["zoning"] ? ", zoned #{l["zoning"]}" : ""}#{l["region"] ? ", in the #{l["region"]} region" : ""}.")
       paras << "Asking rents are per square foot a month and may not include GST or service charge. Please check the approved use with JTC or URA before you commit."
     end
     desc_html = paras.map { |p| "<p>#{h(p)}</p>" }.join("\n          ")
@@ -320,7 +320,7 @@ module Listings
     else
       others.first(3)
     end
-    same_bldg = l["space"] ? all.select { |o| o["space"] && o["building_full"] == l["building_full"] && o["slug"] != l["slug"] }.sort_by { |o| [o["unit"], o["slug"]] } : []
+    same_bldg = l["space"] ? all.select { |o| o["space"] && o["building_full"] == l["building_full"] && o["slug"] != l["slug"] }.sort_by { |o| [o["size_sqft"], o["slug"]] } : []
     bldg_html = same_bldg.empty? ? "" : <<~B
       <section class="sec" aria-labelledby="bldg-h" style="padding-top:0">
         <div class="wrap">
@@ -329,9 +329,9 @@ module Listings
             <p class="desc">#{same_bldg.size} more for lease</p>
           </div>
           <div class="table-scroll"><table class="res units">
-            <thead><tr><th scope="col">Unit</th><th scope="col">Type</th><th scope="col">Size</th><th scope="col">Asking rent</th><th scope="col">Available</th></tr></thead>
+            <thead><tr><th scope="col">Size</th><th scope="col">Type</th><th scope="col">Asking rent</th><th scope="col">Available</th></tr></thead>
             <tbody>
-            #{same_bldg.first(30).map { |o| %(<tr><th scope="row"><a href="#{path(o)}">#{h(o["unit"])}</a></th><td>#{h(o["subtype"])}</td><td>#{num(o["size_sqft"])} sq ft</td><td>#{o["psf"] ? psf_text(o["psf"]) : "On request"}</td><td>#{h(o["available"] || "–")}</td></tr>) }.join("\n      ")}
+            #{same_bldg.first(30).map { |o| %(<tr><th scope="row"><a href="#{path(o)}">#{num(o["size_sqft"])} sq ft</a></th><td>#{h(o["subtype"])}</td><td>#{o["psf"] ? psf_text(o["psf"]) : "On request"}</td><td>#{h(o["available"] || "–")}</td></tr>) }.join("\n      ")}
             </tbody>
           </table></div>
           #{same_bldg.size > 30 ? %(<p class="listing-all"><a href="/listings.html#q=#{enc(l["building"].downcase)}">See all #{same_bldg.size + 1} units in #{h(l["building"])}</a></p>) : ""}
