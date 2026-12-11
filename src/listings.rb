@@ -19,6 +19,32 @@ module Listings
   TYPES = { "residential" => "Residential", "industrial" => "Industrial", "commercial" => "Commercial" }
   STATUS = { "available" => "Available", "under-offer" => "Under offer", "sold" => "Sold", "let" => "Let" }
   SIPS = system("which sips > /dev/null 2>&1")
+
+  module_function
+
+  # Pixel size of a JPEG, read from its header (works on the GitHub job, which has no sips)
+  def jpeg_size(path)
+    File.open(path, "rb") do |io|
+      return nil unless io.read(2) == "\xFF\xD8".b
+      loop do
+        b = io.read(1) or return nil
+        next unless b == "\xFF".b
+        m = io.read(1).ord
+        next if m == 0xFF || m == 0x01 || (0xD0..0xD7).cover?(m)
+        len = io.read(2).unpack1("n")
+        if (0xC0..0xCF).cover?(m) && ![0xC4, 0xC8, 0xCC].include?(m)
+          h, w = io.read(5).unpack("Cnn")[1, 2]
+          return [w, h]
+        end
+        io.seek(len - 2, IO::SEEK_CUR)
+      end
+    end
+  end
+
+  def photo(p, alt)
+    w, h = jpeg_size(p)
+    { "src" => "/" + p, "w" => (w || 1600).to_s, "h" => (h || 1200).to_s, "alt" => alt }
+  end
   ARROW = "→"
 
   module_function
@@ -55,16 +81,12 @@ module Listings
       abort "#{f}: deal must be sale or lease" unless %w[sale lease].include?(l["deal"])
       l["status"] ||= "available"
       l["photos"] = Dir.glob("img/listings/#{l["slug"]}/*.jpg").sort.each_with_index.map { |p, i|
-        d = SIPS ? `sips -g pixelWidth -g pixelHeight "#{p}"` : ""   # sips is macOS-only; elsewhere the sizes fall back below
-        { "src" => "/" + p, "w" => d[/pixelWidth: (\d+)/, 1] || "1600", "h" => d[/pixelHeight: (\d+)/, 1] || "1200",
-          "alt" => (l["photo_alts"] || [])[i] || "Photo #{i + 1} of #{l["name"]}" }
+        photo(p, (l["photo_alts"] || [])[i] || "Photo #{i + 1} of #{l["name"]}")
       }
       l
     }.compact + Own.load.map { |l|
       l["photos"] = Dir.glob("img/listings/#{l["slug"]}/*.jpg").sort.each_with_index.map { |p, i|
-        d = SIPS ? `sips -g pixelWidth -g pixelHeight "#{p}"` : ""
-        { "src" => "/" + p, "w" => d[/pixelWidth: (\d+)/, 1] || "1600", "h" => d[/pixelHeight: (\d+)/, 1] || "1200",
-          "alt" => (l["photo_alts"] || [])[i] || "Photo #{i + 1} of #{l["name"]}" }
+        photo(p, (l["photo_alts"] || [])[i] || "Photo #{i + 1} of #{l["name"]}")
       }
       l
     } + Space.load
