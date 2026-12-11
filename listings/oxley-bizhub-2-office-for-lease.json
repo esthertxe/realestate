@@ -1,0 +1,26 @@
+{
+  "type": "industrial",
+  "deal": "lease",
+  "name": "Oxley Bizhub 2",
+  "subtype": "Industrial (B1)",
+  "address": "62 Ubi Road 1",
+  "postal_code": "408734",
+  "district": "Ubi · Tai Seng",
+  "price": 3288,
+  "size_sqft": 1023,
+  "tenure": "60-year leasehold from 10 June 2011",
+  "top": 2015,
+  "available": "1 January 2027",
+  "mrt": "Tai Seng MRT (CC11), about 8 minutes' walk; MacPherson MRT (CC10/DT26) nearby",
+  "summary": "Oxley Bizhub 2 B1 industrial unit for lease: 1,023 sq ft at 62 Ubi Road 1, S$3,288 a month (about S$3.21 psf), available 1 January 2027.",
+  "highlights": ["B1 zoning", "BCA Green Mark GoldPlus", "About S$3.21 psf a month", "8 minutes to Tai Seng MRT"],
+  "description": [
+    "A 1,023 sq ft B1 industrial unit at Oxley Bizhub 2, 62 Ubi Road 1, for lease at S$3,288 a month (about S$3.21 psf). It is available from 1 January 2027.",
+    "The development was built by Oxley Ascend Realty Pte Ltd and completed in 2015, with 271 units including a staff canteen. It holds the BCA Green Mark GoldPlus award (2015). The lease is 60 years from 10 June 2011.",
+    "Tai Seng MRT (CC11) is about 8 minutes' walk away, and MacPherson MRT (CC10/DT26) is also nearby."
+  ],
+  "facilities": ["Swimming pool", "Gym", "Staff canteen"],
+  "photo_alts": ["Open-plan office area with desks and monitors", "Meeting room with a table and six chairs", "Carpeted room with a partition wall"],
+  "listed": "2026-12-11",
+  "updated": "2026-12-11"
+}

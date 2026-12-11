@@ -1,0 +1,37 @@
+{
+  "type": "residential",
+  "deal": "sale",
+  "name": "Kew Gate",
+  "subtype": "Cluster house",
+  "address": "Limau Gardens",
+  "district": "Bedok · Tanah Merah",
+  "price": 2800000,
+  "size_sqft": 2271,
+  "bedrooms": 4,
+  "bathrooms": 4,
+  "tenure": "99-year leasehold from 3 February 1994",
+  "top": 1997,
+  "available": "Flexible timeline",
+  "mrt": "Tanah Merah MRT, about 0.7 km; Bedok South MRT (Thomson–East Coast Line)",
+  "summary": "Kew Gate cluster house for sale: 2,271 sq ft, 4 bedrooms, fully renovated in 2022, S$2,800,000. 3-storey cluster house near Tanah Merah MRT.",
+  "highlights": ["Fully renovated in 2022", "3 storeys with basement car park", "South-facing main door", "Only 31 units"],
+  "description": [
+    "A 3-storey cluster house in Kew Gate, fully renovated in 2022, with 4 bedrooms and 4 bathrooms over about 2,271 sq ft. The seller's timeline is flexible.",
+    "Kew Gate was developed by Kew Park Pte Ltd (Far East Organization) and completed in 1997: 31 cluster houses with a basement car park, on 4,352 sqm of land. The lease is 99 years from 3 February 1994. The maintenance fee (MCST) is S$450 a month.",
+    "Tanah Merah MRT is about 0.7 km away and Bedok South MRT (Thomson–East Coast Line) is nearby. Temasek Primary School is about 0.6 km away, and Bedok Mall is close by."
+  ],
+  "facilities": ["Swimming pool", "Wading pool", "Playground", "BBQ pits", "Gym", "Clubhouse", "Basement car park", "24-hour security"],
+  "photo_alts": [
+    "Double-height living and dining room opening onto the garden, with a staircase to the upper floors",
+    "Kitchen with patterned tiles looking through to the living room and garden",
+    "Kitchen with patterned tile wall, hob, hood and built-in oven",
+    "Garden with lawn and breeze-block wall beside the living room",
+    "Folding glass doors from the living room to the garden",
+    "Study with a black-framed window and bookshelf",
+    "Bedroom with full-height windows",
+    "Bedroom with sheer curtains and a balcony door",
+    "Bathroom with a sliding frosted-glass door"
+  ],
+  "listed": "2026-12-11",
+  "updated": "2026-12-11"
+}
