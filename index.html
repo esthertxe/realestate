@@ -714,6 +714,24 @@ body.has-bar.has-shortlist{padding-bottom:8.5rem}
 .nav-links a,.nav-meta .phone{white-space:nowrap}
 @media (max-width:1439px){.nav-links{gap:1.05rem;font-size:.74rem}}
 @media (max-width:1319px){.nav-links{gap:.8rem;font-size:.7rem;letter-spacing:.03em}.nav-meta span{display:none}}
+
+/* Phone and tablet menu: 3-bar button fixed top right, drop-down of the menu links (built by site.js) */
+.menu-btn,.menu-panel{display:none}
+@media (max-width:1179px){
+  .menu-btn{display:flex;flex-direction:column;justify-content:center;gap:5px;position:fixed;top:calc(1.05rem + env(safe-area-inset-top));right:calc(.9rem + env(safe-area-inset-right));z-index:40;width:2.9rem;height:2.9rem;padding:0 .8rem;margin:0;border:1px solid rgba(248,243,237,.35);border-radius:999px;background:rgba(44,43,39,.9);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#f8f3ed;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+  .menu-btn span{display:block;height:1.5px;background:currentColor;border-radius:2px}
+  .menu-btn.open span:nth-child(1){transform:translateY(6.5px) rotate(45deg)}
+  .menu-btn.open span:nth-child(2){opacity:0}
+  .menu-btn.open span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
+  .menu-panel{display:block;position:fixed;top:calc(4.5rem + env(safe-area-inset-top));right:calc(.9rem + env(safe-area-inset-right));z-index:40;width:min(15rem,calc(100vw - 1.8rem));max-height:calc(100vh - 6rem);overflow:auto;padding:.45rem;background:#2c2b27;color:#f8f3ed;border:1px solid rgba(248,243,237,.14);border-radius:14px;box-shadow:0 14px 34px rgba(0,0,0,.3)}
+  .menu-panel[hidden]{display:none}
+  .menu-list{list-style:none;margin:0;padding:0}
+  .menu-list a{display:block;padding:.8rem 1rem;color:inherit;text-decoration:none;text-transform:uppercase;letter-spacing:.06em;font-size:.82rem;border-radius:9px}
+  .menu-list a:hover,.menu-list a:focus-visible,.menu-list a[aria-current="page"]{background:rgba(248,243,237,.1)}
+  .nav,.page-head .nav{padding-right:calc(4.4rem + env(safe-area-inset-right))}
+}
+@media (max-width:1179px) and (prefers-reduced-motion:no-preference){.menu-btn span{transition:transform .2s ease,opacity .2s ease}}
+@media print{.menu-btn,.menu-panel{display:none!important}}
 </style>
 </head>
 <body>
@@ -1601,6 +1619,34 @@ body.has-bar.has-shortlist{padding-bottom:8.5rem}
     });
     render();
   })();
+})();
+
+// Phones and tablets (under 1180px, where the menu links are hidden): a 3-bar button fixed at the top right
+// that stays in place as the page scrolls and opens the page's own menu as a drop-down.
+(function(){
+  var links = document.querySelector('.nav .nav-links');
+  if (!links || document.querySelector('.menu-btn')) return;
+  var btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'menu-btn';
+  btn.setAttribute('aria-label', 'Menu'); btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', 'menu-panel');
+  btn.innerHTML = '<span></span><span></span><span></span>';
+  var panel = document.createElement('nav');
+  panel.id = 'menu-panel'; panel.className = 'menu-panel'; panel.setAttribute('aria-label', 'Menu'); panel.hidden = true;
+  var list = links.cloneNode(true);
+  list.className = 'menu-list';
+  panel.appendChild(list);
+  document.body.appendChild(btn);
+  document.body.appendChild(panel);
+  function set(open){
+    panel.hidden = !open;
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    btn.classList.toggle('open', open);
+  }
+  btn.addEventListener('click', function(){ set(panel.hidden); });
+  panel.addEventListener('click', function(e){ if (e.target.closest('a')) set(false); });
+  document.addEventListener('click', function(e){ if (!panel.hidden && !panel.contains(e.target) && !btn.contains(e.target)) set(false); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !panel.hidden){ set(false); btn.focus(); } });
+  window.addEventListener('resize', function(){ if (window.innerWidth >= 1180) set(false); });
 })();
 </script>
 </body>

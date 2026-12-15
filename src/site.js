@@ -603,3 +603,31 @@
     render();
   })();
 })();
+
+// Phones and tablets (under 1180px, where the menu links are hidden): a 3-bar button fixed at the top right
+// that stays in place as the page scrolls and opens the page's own menu as a drop-down.
+(function(){
+  var links = document.querySelector('.nav .nav-links');
+  if (!links || document.querySelector('.menu-btn')) return;
+  var btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'menu-btn';
+  btn.setAttribute('aria-label', 'Menu'); btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', 'menu-panel');
+  btn.innerHTML = '<span></span><span></span><span></span>';
+  var panel = document.createElement('nav');
+  panel.id = 'menu-panel'; panel.className = 'menu-panel'; panel.setAttribute('aria-label', 'Menu'); panel.hidden = true;
+  var list = links.cloneNode(true);
+  list.className = 'menu-list';
+  panel.appendChild(list);
+  document.body.appendChild(btn);
+  document.body.appendChild(panel);
+  function set(open){
+    panel.hidden = !open;
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    btn.classList.toggle('open', open);
+  }
+  btn.addEventListener('click', function(){ set(panel.hidden); });
+  panel.addEventListener('click', function(e){ if (e.target.closest('a')) set(false); });
+  document.addEventListener('click', function(e){ if (!panel.hidden && !panel.contains(e.target) && !btn.contains(e.target)) set(false); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !panel.hidden){ set(false); btn.focus(); } });
+  window.addEventListener('resize', function(){ if (window.innerWidth >= 1180) set(false); });
+})();
