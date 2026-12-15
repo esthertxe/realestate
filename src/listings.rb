@@ -95,13 +95,14 @@ module Listings
   def path(l) "/#{l["type"]}/#{l["slug"]}.html" end
   def psf_text(v) "S$#{format("%.2f", v)} psf" end
   def price_text(l)
-    return "#{psf_text(l["psf"])} / month" if l["psf"]
-    return "Rent on request" if lease?(l) && l["price"].to_i <= 0
+    return "#{psf_text(l["psf"])} / month" if l["psf"] && lease?(l)
+    return lease?(l) ? "Rent on request" : "Price on request" if l["price"].to_i <= 0
     lease?(l) ? "#{money(l["price"])} / month" : money(l["price"])
   end
   # Second figure next to the price: price psf for a sale, the rough monthly rent for space priced psf
   def psf(l)
-    return "about #{money(l["price"])} a month" if l["psf"]
+    return "about #{money(l["price"])} a month" if l["psf"] && lease?(l)
+    return psf_text(l["psf"]) if l["psf"]
     (!lease?(l) && l["size_sqft"].to_i > 0) ? "S$#{num((l["price"].to_f / l["size_sqft"].to_f).round)} psf" : nil
   end
 
@@ -113,7 +114,7 @@ module Listings
   # Attributes the listings page filters on
   def data_attrs(l)
     text = [l["name"], l["address"], l["subtype"], l["region"], l["district"], l["remarks"]].compact.join(" ").downcase
-    %(data-page="#{l["type"]}" data-deal="#{l["deal"]}" data-kind="#{h(l["subtype"])}" data-zone="#{h(l["zoning"])}" data-region="#{h(l["region"] || l["district"])}" data-size="#{l["size_sqft"].to_i}" data-psf="#{l["psf"] || ""}" data-price="#{l["price"].to_i}" data-status="#{l["status"]}" data-text="#{h(text)}")
+    %(data-page="#{l["type"]}" data-deal="#{l["deal"]}" data-kind="#{h(l["subtype"])}" data-zone="#{h(l["zoning"])}" data-region="#{h(l["region"] || l["district"])}" data-size="#{l["size_sqft"].to_i}" data-psf="#{lease?(l) ? l["psf"] : ""}" data-price="#{l["price"].to_i}" data-status="#{l["status"]}" data-text="#{h(text)}")
   end
 
   # Save-to-shortlist button (handled by src/site.js; the list stays in the visitor's browser)
@@ -176,8 +177,10 @@ module Listings
   end
 
   def facts(l)
-    return [["Asking rent", l["psf"] ? "#{psf_text(l["psf"])} a month" : "On request"]] +
-           (l["psf"] ? [["Monthly rent, roughly", money(l["price"])]] : []) +
+    return (lease?(l) ? [["Asking rent", l["psf"] ? "#{psf_text(l["psf"])} a month" : "On request"]] +
+                        (l["psf"] ? [["Monthly rent, roughly", money(l["price"])]] : []) :
+                        [["Asking price", l["psf"] ? money(l["price"]) : "On request"]] +
+                        (l["psf"] ? [["Price per sq ft", psf_text(l["psf"])]] : [])) +
            [["Size", "#{num(l["size_sqft"])} sq ft"], ["Type", l["subtype"]], ["Available", l["available"]], ["Region", l["region"]]]
              .reject { |_, v| v.nil? } + l["specs"] if l["space"]
     rows = []
@@ -220,9 +223,15 @@ module Listings
   def faqs(l)
     q = []
     if l["space"]
-      q << ["What is the asking rent for #{l["name"]}?", l["psf"] ?
-        "#{psf_text(l["psf"])} a month, roughly #{money(l["price"])} a month for #{num(l["size_sqft"])} sq ft. GST and any service charge may apply on top." :
-        "The rent is available on request."]
+      q << if lease?(l)
+        ["What is the asking rent for #{l["name"]}?", l["psf"] ?
+          "#{psf_text(l["psf"])} a month, roughly #{money(l["price"])} a month for #{num(l["size_sqft"])} sq ft. GST and any service charge may apply on top." :
+          "The rent is available on request."]
+      else
+        ["What is the asking price for #{l["name"]}?", l["psf"] ?
+          "#{money(l["price"])}, or #{psf_text(l["psf"])} on #{num(l["size_sqft"])} sq ft. GST may apply on top." :
+          "The price is available on request."]
+      end
       q << ["How big is the space?", "#{num(l["size_sqft"])} sq ft."]
       q << ["Where is #{l["building"]}?", [l["address"], l["region"] ? "#{l["region"]} region" : nil].compact.join(", ") + ", Singapore."] if l["address"] || l["region"]
       q << ["When is it available?", "#{l["available"]}."] if l["available"]
@@ -276,9 +285,9 @@ module Listings
     deal_word = lease?(l) ? "For lease" : "For sale"
     url = SITE + path(l)
     if l["space"]
-      title = "#{l["building"]}: #{l["subtype"]} for lease, #{num(l["size_sqft"])} sq ft | Esther Txe"
-      desc = "#{l["subtype"]} for lease at #{[l["building"], l["address"]].compact.uniq.join(", ")}: #{num(l["size_sqft"])} sq ft, #{price_text(l).sub(" / month", " a month")}. #{l["available"] ? "Available: #{l["available"]}. " : ""}Esther Txe, CEA R060284E."
-      wa = "https://wa.me/6588008787?text=" + enc("Hi Esther, I'm interested in #{l["building"]} (#{num(l["size_sqft"])} sq ft, #{l["subtype"].downcase}). Is it still available?")
+      title = "#{l["building"]}: #{l["subtype"]} #{deal_word.downcase}, #{num(l["size_sqft"])} sq ft | Esther Txe"
+      desc = "#{l["subtype"]} #{deal_word.downcase} at #{[l["building"], l["address"]].compact.uniq.join(", ")}: #{num(l["size_sqft"])} sq ft, #{price_text(l).sub(" / month", " a month")}. #{l["available"] ? "Available: #{l["available"]}. " : ""}Esther Txe, CEA R060284E."
+      wa = "https://wa.me/6588008787?text=" + enc("Hi Esther, I'm interested in #{l["building"]} (#{num(l["size_sqft"])} sq ft, #{l["subtype"].downcase}, #{deal_word.downcase}). Is it still available?")
     else
       title = "#{l["name"]}, #{l["subtype"]} #{deal_word.downcase}, #{price_text(l)} | Esther Txe"
       desc = l["summary"] || "#{l["subtype"]} #{deal_word.downcase} at #{l["address"]}: #{price_text(l)}. #{meta_line(l)}. Esther Txe, CEA R060284E."
@@ -306,7 +315,8 @@ module Listings
     paras = (l["description"] || []).dup
     if l["space"]
       paras.unshift("#{l["subtype"]}#{l["subtype"] =~ /space\z/i ? "" : " space"} of #{num(l["size_sqft"])} sq ft at #{[l["building"], l["address"]].compact.uniq.join(", ")}#{l["zoning"] ? ", zoned #{l["zoning"]}" : ""}#{l["region"] ? ", in the #{l["region"]} region" : ""}.")
-      paras << "Asking rents are per square foot a month and may not include GST or service charge. Please check the approved use with JTC or URA before you commit."
+      paras << (lease?(l) ? "Asking rents are per square foot a month and may not include GST or service charge." : "Asking prices may not include GST.") +
+               " Please check the approved use with JTC or URA before you commit."
     end
     desc_html = paras.map { |p| "<p>#{h(p)}</p>" }.join("\n          ")
     facilities = (l["facilities"] || []).map { |x| "<li>#{h(x)}</li>" }.join
@@ -353,18 +363,18 @@ module Listings
     else
       others.first(3)
     end
-    same_bldg = l["space"] ? all.select { |o| o["space"] && o["building_full"] == l["building_full"] && o["slug"] != l["slug"] }.sort_by { |o| [o["size_sqft"], o["slug"]] } : []
+    same_bldg = l["space"] ? all.select { |o| o["space"] && o["deal"] == l["deal"] && o["building_full"] == l["building_full"] && o["slug"] != l["slug"] }.sort_by { |o| [o["size_sqft"], o["slug"]] } : []
     bldg_html = same_bldg.empty? ? "" : <<~B
       <section class="sec" aria-labelledby="bldg-h" style="padding-top:0">
         <div class="wrap">
           <div class="sec-head">
             <h2 class="hd" id="bldg-h">Other units <em>in #{h(l["building"])}</em></h2>
-            <p class="desc">#{same_bldg.size} more for lease</p>
+            <p class="desc">#{same_bldg.size} more #{deal_word.downcase}</p>
           </div>
           <div class="table-scroll"><table class="res units">
-            <thead><tr><th scope="col">Size</th><th scope="col">Type</th><th scope="col">Asking rent</th><th scope="col">Available</th></tr></thead>
+            <thead><tr><th scope="col">Size</th><th scope="col">Type</th><th scope="col">#{lease?(l) ? "Asking rent" : "Asking price"}</th><th scope="col">Available</th></tr></thead>
             <tbody>
-            #{same_bldg.first(30).map { |o| %(<tr><th scope="row"><a href="#{path(o)}">#{num(o["size_sqft"])} sq ft</a></th><td>#{h(o["subtype"])}</td><td>#{o["psf"] ? psf_text(o["psf"]) : "On request"}</td><td>#{h(o["available"] || "–")}</td></tr>) }.join("\n      ")}
+            #{same_bldg.first(30).map { |o| %(<tr><th scope="row"><a href="#{path(o)}">#{num(o["size_sqft"])} sq ft</a></th><td>#{h(o["subtype"])}</td><td>#{o["psf"] ? (lease?(o) ? psf_text(o["psf"]) : money(o["price"])) : "On request"}</td><td>#{h(o["available"] || "–")}</td></tr>) }.join("\n      ")}
             </tbody>
           </table></div>
           #{same_bldg.size > 30 ? %(<p class="listing-all"><a href="/listings.html#q=#{enc(l["building"].downcase)}">See all #{same_bldg.size + 1} units in #{h(l["building"])}</a></p>) : ""}
@@ -516,7 +526,7 @@ module Listings
 
       </main>
 
-      #{shell[:footer].sub("</div>\n</footer>", %(  <p>Listing details as at #{h(Date.parse(l["updated"]).strftime("%-d %B %Y"))}. #{l["space"] ? "Indicative only: asking rents are per sq ft a month and may exclude GST and service charge; check the approved use with JTC or URA." : "Photos and details are for reference only; please check them before you commit."}</p>\n  </div>\n</footer>))}
+      #{shell[:footer].sub("</div>\n</footer>", %(  <p>Listing details as at #{h(Date.parse(l["updated"]).strftime("%-d %B %Y"))}. #{l["space"] ? "Indicative only: #{lease?(l) ? "asking rents are per sq ft a month and may exclude GST and service charge" : "asking prices may exclude GST"}; check the approved use with JTC or URA." : "Photos and details are for reference only; please check them before you commit."}</p>\n  </div>\n</footer>))}
 
       <div class="listing-bar" role="region" aria-label="Contact about this listing">
         #{save_btn(l, "btn btn-outline save-bar")}

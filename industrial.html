@@ -510,7 +510,7 @@ body.has-bar{padding-bottom:4.5rem}
 
 /* ---------- SPACE LISTINGS (text cards, filters, JTC charts) ---------- */
 .listing-text{border-top:2px solid var(--olive);background:var(--card);padding:1rem 1.1rem 1.1rem;gap:.3rem}
-.listing-text[hidden]{display:none}
+.listing[hidden],.listing-text[hidden]{display:none}
 .listing-tags{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.4rem}
 .listing-tags span{font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;border:1px solid var(--line);padding:.2rem .45rem;color:var(--muted)}
 .listing-text .listing-badge{position:static;font-size:.68rem;padding:.2rem .45rem}
@@ -807,11 +807,17 @@ body.has-bar.has-shortlist{padding-bottom:8.5rem}
       <div class="listings">
         <div class="listing-col" id="for-sale">
           <h3 class="eyebrow">For sale</h3>
-                    <div class="listing-empty">
-            <p>No industrial listings for sale are shown here yet. Tell me what you are looking for and I will share the current options that fit.</p>
-            <a class="btn btn-olive" href="https://wa.me/6588008787?text=Hi%20Esther%2C%20I%27m%20looking%20for%20industrial%20property%20for%20sale." rel="noopener">Ask for listings for sale</a>
-          </div>
-          
+          <div class="listing-grid">
+<article class="listing listing-text">
+  <p class="listing-tags"><span>Industrial space</span><span>West</span></p>
+  <button class="save-btn" type="button" data-save="/industrial/20-kian-teck-lane-93767-sqft-for-sale.html" data-title="20 Kian Teck Lane, 93,767 sq ft · Price on request" aria-pressed="false"><span class="save-ico" aria-hidden="true"></span><span class="save-txt">Save</span></button>
+  <h4><a href="/industrial/20-kian-teck-lane-93767-sqft-for-sale.html">20 Kian Teck Lane</a></h4>
+  <p class="listing-unit">93,767 sq ft</p>
+  <p class="listing-price">Price on request</p>
+  <p class="listing-meta">On request</p>
+</article>
+</div>
+
         </div>
         <div class="listing-col" id="for-lease">
           <h3 class="eyebrow">For lease</h3>
@@ -831,7 +837,7 @@ body.has-bar.has-shortlist{padding-bottom:8.5rem}
   <h4><a href="/industrial/1-bukit-batok-street-22-1178-sqft.html">1 Bukit Batok Street 22</a></h4>
   <p class="listing-unit">1,178 sq ft</p>
   <p class="listing-price">S$2.70 psf / month</p>
-  <p class="listing-meta">about S$3,181 a month · Lease</p>
+  <p class="listing-meta">about S$3,181 a month · Immediate</p>
 </article>
 <article class="listing listing-text">
   <p class="listing-tags"><span>Food factory</span><span>West</span></p>
@@ -839,7 +845,7 @@ body.has-bar.has-shortlist{padding-bottom:8.5rem}
   <h4><a href="/industrial/1-buroh-lane-2562-sqft.html">1 Buroh Lane</a></h4>
   <p class="listing-unit">2,562 sq ft</p>
   <p class="listing-price">S$1.60 psf / month</p>
-  <p class="listing-meta">about S$4,099 a month · Lease</p>
+  <p class="listing-meta">about S$4,099 a month · Immediate</p>
 </article>
 <article class="listing listing-text">
   <p class="listing-tags"><span>Business park</span></p>
@@ -847,7 +853,7 @@ body.has-bar.has-shortlist{padding-bottom:8.5rem}
   <h4><a href="/industrial/1-changi-business-park-avenue-1-1458-sqft.html">1 Changi Business Park Avenue 1</a></h4>
   <p class="listing-unit">1,458 sq ft</p>
   <p class="listing-price">S$5.00 psf / month</p>
-  <p class="listing-meta">about S$7,290 a month · Lease</p>
+  <p class="listing-meta">about S$7,290 a month · Immediate</p>
 </article>
 <article class="listing listing-text">
   <p class="listing-tags"><span>Industrial (B2)</span><span>B2</span><span>Central</span></p>
@@ -855,7 +861,7 @@ body.has-bar.has-shortlist{padding-bottom:8.5rem}
   <h4><a href="/industrial/1-kallang-way-2a-11453-sqft.html">1 Kallang Way 2A</a></h4>
   <p class="listing-unit">11,453 sq ft</p>
   <p class="listing-price">S$1.90 psf / month</p>
-  <p class="listing-meta">about S$21,761 a month · Lease</p>
+  <p class="listing-meta">about S$21,761 a month · Immediate</p>
 </article>
 <article class="listing listing-text">
   <p class="listing-tags"><span>Business park</span></p>
@@ -863,10 +869,10 @@ body.has-bar.has-shortlist{padding-bottom:8.5rem}
   <h4><a href="/industrial/1-science-park-drive-3317-sqft.html">1 Science Park Drive</a></h4>
   <p class="listing-unit">3,317 sq ft</p>
   <p class="listing-price">S$8.00 psf / month</p>
-  <p class="listing-meta">about S$26,536 a month · Lease</p>
+  <p class="listing-meta">about S$26,536 a month · Immediate</p>
 </article>
 </div>
-<p class="listing-all"><a class="btn btn-olive" href="/listings.html#page=industrial&amp;deal=lease">See all 953 for lease</a></p>
+<p class="listing-all"><a class="btn btn-olive" href="/listings.html#page=industrial&amp;deal=lease">See all 952 for lease</a></p>
 
         </div>
       </div>

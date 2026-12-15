@@ -82,7 +82,7 @@ module Own
   def name_of(r) %w[Project Building Name].map { |k| Space.clean(r[k]) }.compact.first end
   def col(r, re) r.keys.select { |x| x.to_s =~ re }.map { |k| Space.clean(r[k]) }.compact.first end
   # Remarks are kept as written unless they mention a unit number; then only those phrases go
-  def no_units(t) t && t =~ Space::UNIT_NO ? Space.strip_units(t) : t end
+  def no_units(t) t && (t =~ Space::UNIT_NO || t =~ Space::INTERNAL) ? Space.strip_units(t) : t end
 
   def read(path)
     File.exist?(path) ? CSV.read(path, encoding: "UTF-8", headers: true).map(&:to_h) : []

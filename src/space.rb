@@ -105,9 +105,11 @@ module Space
 
 # Unit numbers are not published: drop any phrase in the remarks that mentions one (e.g. "#01-01/04 & #03-01 to be leased together")
 UNIT_NO = /#\s?[A-Z]?\d{1,2}\s?-\s?\d/i
+# Internal notes that must not be published: commission terms, and "FOR SALE, not lease" (the page already says sale or lease)
+INTERNAL = /commission|co-?broke|\Afor (sale|lease)\b|\Anot for (sale|lease)\b/i
 def strip_units(text)
   return nil unless text
-  parts = text.split(/(?<=[.;!])\s+|\s+-\s+/).map(&:strip).reject { |p| p.empty? || p =~ UNIT_NO }
+  parts = text.split(/(?<=[.;!])\s+|\s+-\s+/).map(&:strip).reject { |p| p.empty? || p =~ UNIT_NO || p =~ INTERNAL }
   out = parts.map { |p| p.sub(/[.;]\z/, "") }.join(". ")
   out.empty? ? nil : out + "."
 end
@@ -130,7 +132,7 @@ end
   COLUMNS = [
     ["Up to 20ft / 40ft (for Ramp Up)", /20\s*ft|40\s*ft/i], ["Floor Loading (kN/m2)", /floor\s*load/i],
     ["Loading Bays + Dock Levelers", /loading\s*bay|dock/i], ["Ramp Up / Flatted", /ramp|flatted/i],
-    ["Building", /\Abuilding/i], ["Area", /\A(area|region)\b/i], ["Unit", /\Aunit/i], ["Zoning (B1/B2)", /zoning/i],
+    ["Available for", /\Aavailable\s*for/i], ["Building", /\Abuilding/i], ["Area", /\A(area|region)\b/i], ["Unit", /\Aunit/i], ["Zoning (B1/B2)", /zoning/i],
     ["Type", /\Atype/i], ["Size", /\Asize/i], ["Asking PSF", /psf/i], ["Power", /power/i],
     ["Ceiling Height (m)", /ceiling/i], ["Cargo Lift", /cargo/i], ["Passenger Lift", /passenger/i],
     ["Carpark", /car\s*park/i], ["Availability", /avail/i], ["Remarks", /\Arem/i], ["Photos", /photo/i]
@@ -170,11 +172,12 @@ end
       sub = kind(type_raw, clean(r["Zoning (B1/B2)"]), short, name)
       psf_raw = clean(r["Asking PSF"])
       psf = psf_raw && psf_raw !~ /call/i ? number(psf_raw) : nil
-      psf = nil if psf && (psf <= 0 || psf > 50)
+      deal = clean(r["Available for"]).to_s =~ /sale/i ? "sale" : "lease"
+      psf = nil if psf && (psf <= 0 || (deal == "lease" && psf > 50))
       sqft = size.round
       avail, status = availability(r["Availability"])
       page = commercial?(short) ? "commercial" : "industrial"
-      base = slugify("#{short} #{sqft} sqft")[0, 80].sub(/-+\z/, "")
+      base = slugify("#{short} #{sqft} sqft")[0, 80].sub(/-+\z/, "") + (deal == "sale" ? "-for-sale" : "")
       used[base] = (used[base] || 0) + 1
       slug = used[base] > 1 ? "#{base}-#{used[base]}" : base
       remarks = strip_units(clean(r["Remarks"]))
@@ -196,7 +199,7 @@ end
         ["Car park", clean(r["Carpark"])]
       ].reject { |_, v| v.nil? }
       list << {
-        "space" => true, "slug" => slug, "type" => page, "deal" => "lease", "status" => status,
+        "space" => true, "slug" => slug, "type" => page, "deal" => deal, "status" => status,
         "building" => short, "building_full" => name, "unit" => unit,
         "name" => "#{short}, #{sqft.to_s.reverse.scan(/\d{1,3}/).join(",").reverse} sq ft",   # no unit number on the site
         "subtype" => sub, "type_detail" => type_raw, "zoning" => zoning,
