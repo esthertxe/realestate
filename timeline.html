@@ -796,9 +796,9 @@ body.has-bar.has-shortlist{padding-bottom:8.5rem}
       </div>
       <div class="tl-panel" role="tabpanel" id="tl-switch-panel" aria-labelledby="tab-tl-switch" hidden>
         <form class="calc tl-form" id="tl-switch" onsubmit="return false">
-          <fieldset class="grp"><legend>Your sale</legend><div class="fields"><div class="f"><label for="sw-type">Selling</label><span class="sel"><select id="sw-type" name="sType"><option value="hdb">HDB flat</option><option value="private">Private home</option></select></span></div><div class="f"><label for="sw-sdate">Date you grant the OTP to your buyer</label><input id="sw-sdate" name="sDate" type="date" value="" autocomplete="off"></div><div class="f"><label for="sw-sdays">Option period you give (days)</label><input id="sw-sdays" name="sDays" inputmode="decimal" value="14" autocomplete="off"></div><div class="f"><label for="sw-sex">Your buyer exercises after (days)</label><input id="sw-sex" name="sEx" inputmode="decimal" value="14" autocomplete="off"></div><div class="f"><label for="sw-ssub">Resale application, days after your buyer exercises</label><input id="sw-ssub" name="sSub" inputmode="decimal" value="7" autocomplete="off"></div><div class="f"><label for="sw-sweeks">Completion after your buyer exercises (weeks)</label><input id="sw-sweeks" name="sWeeks" inputmode="decimal" value="10" autocomplete="off"></div><div class="f"><label for="sw-stay">Stay on after completion (if your buyer agrees)</label><span class="sel"><select id="sw-stay" name="sStay"><option value="0">No extension</option><option value="1" selected>1 month</option><option value="2">2 months</option><option value="3">3 months (the most HDB allows)</option></select></span></div></div></fieldset>
+          <fieldset class="grp"><legend>Your sale</legend><div class="fields"><div class="f"><label for="sw-type">Selling</label><span class="sel"><select id="sw-type" name="sType"><option value="hdb">HDB flat</option><option value="private">Private home</option></select></span></div><div class="f"><label for="sw-sdate">Date you grant the OTP to your buyer</label><input id="sw-sdate" name="sDate" type="date" value="" autocomplete="off"></div><div class="f"><label for="sw-sdays">Option period you give (days)</label><input id="sw-sdays" name="sDays" inputmode="decimal" value="14" autocomplete="off"></div><div class="f"><label for="sw-sex">Your buyer exercises after (days)</label><input id="sw-sex" name="sEx" inputmode="decimal" value="14" autocomplete="off"></div><div class="f"><label for="sw-ssub">Resale application, days after your buyer exercises</label><input id="sw-ssub" name="sSub" inputmode="decimal" value="7" autocomplete="off"></div><div class="f"><label for="sw-sweeks">Completion after your buyer exercises (weeks)</label><input id="sw-sweeks" name="sWeeks" inputmode="decimal" value="10" autocomplete="off"></div><div class="f"><label for="sw-stay">Stay on in the home you sell, after completion (if your buyer agrees)</label><span class="sel"><select id="sw-stay" name="sStay"><option value="0">No extension</option><option value="1">1 month</option><option value="2">2 months</option><option value="3">3 months (the most HDB allows)</option></select></span></div></div></fieldset>
           <fieldset class="grp"><legend>Sale money</legend><div class="fields"><div class="f"><label for="sw-sprice">Sale price (S$)</label><input id="sw-sprice" name="sPrice" inputmode="numeric" data-money value="750,000" autocomplete="off"></div><div class="f"><label for="sw-sloan">Outstanding loan (S$)</label><input id="sw-sloan" name="sLoan" inputmode="numeric" data-money value="150,000" autocomplete="off"></div><div class="f"><label for="sw-scpf">CPF to refund, with accrued interest (S$)</label><input id="sw-scpf" name="sCpf" inputmode="numeric" data-money value="250,000" autocomplete="off"></div><div class="f"><label for="sw-scosts">Selling costs: agent, legal (S$)</label><input id="sw-scosts" name="sCosts" inputmode="numeric" data-money value="17,000" autocomplete="off"></div></div></fieldset>
-          <fieldset class="grp"><legend>Your purchase: private resale</legend><div class="fields"><div class="f"><label for="sw-lead">Your OTP, days after you grant yours (minus = before)</label><input id="sw-lead" name="pLead" inputmode="text" value="0" autocomplete="off"></div><div class="f"><label for="sw-days">Option period (days)</label><input id="sw-days" name="days" inputmode="decimal" value="21" autocomplete="off"></div><div class="f f-check"><label><input type="checkbox" name="link" id="sw-link" checked> Exercise only after my buyer exercises (keeps my current home out of the ABSD count)</label></div><div class="f"><label for="sw-ex">Exercise after (days)</label><input id="sw-ex" name="ex" inputmode="decimal" value="14" autocomplete="off"></div><div class="f"><label for="sw-weeks">Completion after you exercise (weeks)</label><input id="sw-weeks" name="weeks" inputmode="decimal" value="18" autocomplete="off"></div></div></fieldset>
+          <fieldset class="grp"><legend>Your purchase: private resale</legend><div class="fields"><div class="f"><label for="sw-lead">Your OTP, days after you grant yours (minus = before)</label><input id="sw-lead" name="pLead" inputmode="text" value="0" autocomplete="off"></div><div class="f"><label for="sw-days">Option period (days)</label><input id="sw-days" name="days" inputmode="decimal" value="21" autocomplete="off"></div><div class="f f-check"><label><input type="checkbox" name="link" id="sw-link" checked> Exercise only after my buyer exercises (keeps my current home out of the ABSD count)</label></div><div class="f"><label for="sw-lag">Days after your buyer exercises</label><input id="sw-lag" name="lag" inputmode="decimal" value="1" autocomplete="off"></div><div class="f"><label for="sw-ex">Exercise after (days)</label><input id="sw-ex" name="ex" inputmode="decimal" value="14" autocomplete="off"></div><div class="f f-check"><label><input type="checkbox" name="tie" id="sw-tie" checked> Link purchase to selling timeline (complete after my CPF refund; move out when I get the keys)</label></div><div class="f"><label for="sw-weeks">Completion after you exercise (weeks)</label><input id="sw-weeks" name="weeks" inputmode="decimal" value="18" autocomplete="off"></div><div class="f"><label for="sw-pstay">Seller of your new home stays on after completion</label><span class="sel"><select id="sw-pstay" name="pStay"><option value="0">No extension</option><option value="0.5">2 weeks</option><option value="1">1 month</option><option value="2">2 months</option><option value="3">3 months</option></select></span></div></div></fieldset>
           <fieldset class="grp"><legend>Purchase money</legend><div class="fields"><div class="f"><label for="sw-price">Purchase price (S$)</label><input id="sw-price" name="price" inputmode="numeric" data-money value="1,500,000" autocomplete="off"></div><div class="f"><label for="sw-lt">Financing</label><span class="sel"><select id="sw-lt" name="loanType"><option value="bank">Bank loan</option><option value="none">No loan</option></select></span></div><div class="f"><label for="sw-loanpct">Loan (% of price)</label><input id="sw-loanpct" name="loanPct" inputmode="decimal" value="75" autocomplete="off"></div><div class="f"><label for="sw-loan">Loan amount (S$)</label><input id="sw-loan" name="loan" inputmode="numeric" data-money value="1,125,000" autocomplete="off"></div><div class="f"><label for="sw-cpf">CPF OA you have now (S$)</label><input id="sw-cpf" name="cpf" inputmode="numeric" data-money value="30,000" autocomplete="off"></div><div class="f"><label for="sw-fee">Option fee (% of price)</label><input id="sw-fee" name="fee" inputmode="decimal" value="1" autocomplete="off"></div><div class="f"><label for="sw-exp">Exercise fee (% of price)</label><input id="sw-exp" name="exPct" inputmode="decimal" value="4" autocomplete="off"></div><div class="f"><label for="sw-legal">Legal and other fees (S$)</label><input id="sw-legal" name="legal" inputmode="numeric" data-money value="3,000" autocomplete="off"></div></div></fieldset>
           <fieldset class="grp"><legend>Stamp duty</legend><div class="fields"><div class="f"><label for="sw-buyer">Buyer</label><span class="sel"><select id="sw-buyer" name="buyer"><option value="sc">Singapore citizen</option><option value="pr">Permanent resident</option></select></span></div><div class="f"><label for="sw-others">Other homes you own, besides the one you’re selling</label><span class="sel"><select id="sw-others" name="others"><option value="0">None</option><option value="1">1</option><option value="2">2 or more</option></select></span></div></div></fieldset>
           <p class="tl-sum" id="tl-switch-sum" aria-live="polite"></p>
@@ -808,7 +808,7 @@ body.has-bar.has-shortlist{padding-bottom:8.5rem}
         <h3 class="eyebrow tlh-title">At a glance</h3>
         <div class="tlh-scroll" id="tl-switch-h" tabindex="0" aria-label="Sale and purchase timelines at a glance"></div>
         <div class="tool-pdf"><button class="btn btn-olive pdf-btn" type="button" data-tl-pdf="switch" aria-describedby="tl-switch-hint">Download as PDF</button><p class="pdf-hint" id="tl-switch-hint" aria-live="polite">Both timelines, the cash flow and any warnings, with your figures.</p></div>
-        <p class="calc-note">Change any sale date and the purchase moves with it: with the box ticked, you exercise your purchase OTP once your buyer has exercised, so your current home is left out of your ABSD count (<a href="https://www.iras.gov.sg/taxes/stamp-duty/for-property/buying-or-acquiring-property/additional-buyer's-stamp-duty-(absd)" rel="noopener">IRAS</a>). HDB credits sale proceeds by the next working day after completion, refunds CPF within 7 to 14 working days, and allows an extension of stay of up to 3 months if your buyer agrees and you have exercised the OTP for your new home by the resale application (<a href="https://www.hdb.gov.sg/managing-my-home/selling-a-flat/process-for-selling-a-flat/resale-flat-application/request-for-temporary-extension-of-stay" rel="noopener">HDB</a>), checked 16 December 2026. Private sale periods are agreed in each OTP.</p>
+        <p class="calc-note">Change any sale date and the purchase moves with it. By default you exercise your purchase OTP the day after your buyer exercises, so your current home is left out of your ABSD count (<a href="https://www.iras.gov.sg/taxes/stamp-duty/for-property/buying-or-acquiring-property/additional-buyer's-stamp-duty-(absd)" rel="noopener">IRAS</a>). HDB credits sale proceeds by the next working day after completion, refunds CPF within 7 to 14 working days, and allows an extension of stay of up to 3 months if your buyer agrees and you have exercised the OTP for your new home by the resale application (<a href="https://www.hdb.gov.sg/managing-my-home/selling-a-flat/process-for-selling-a-flat/resale-flat-application/request-for-temporary-extension-of-stay" rel="noopener">HDB</a>), checked 16 December 2026. With the purchase linked to your sale, completion is set a few working days after your CPF refund (and at least 8 weeks after you exercise), and you stay on in the home you sell until you get your new keys; agree both dates in the OTPs. Private sale periods are agreed in each OTP.</p>
       </div>
     </div>
   </section>
@@ -1762,8 +1762,6 @@ body.has-bar.has-shortlist{padding-bottom:8.5rem}
     S.ex = addDays(S.otp, clamp(num(v.sEx), 1, S.optDays));
     if (sellHdb){ S.sub = addDays(S.ex, clamp(num(v.sSub), 0, 60)); S.acc = addWorkDays(S.sub, 28); S.done = addDays(S.acc, 56); }
     else { S.weeks = clamp(num(v.sWeeks), 1, 52); S.done = addDays(S.ex, S.weeks * 7); }
-    S.stay = sellHdb ? clamp(Math.round(num(v.sStay)), 0, 3) : 0;
-    S.out = S.stay ? addMonths(S.done, S.stay) : S.done;
     S.cashIn = sellHdb ? addWorkDays(S.done, 1) : S.done;
     S.cpfIn = addWorkDays(S.done, 14);
     S.price = num(v.sPrice); S.loan = num(v.sLoan); S.cpf = num(v.sCpf); S.costs = num(v.sCosts);
@@ -1773,10 +1771,33 @@ body.has-bar.has-shortlist{padding-bottom:8.5rem}
     B.optDays = clamp(num(v.days), 1, 90);
     B.expiry = addDays(B.otp, B.optDays);
     B.linked = !!v.link;
-    B.ex = B.linked ? new Date(Math.max(+S.ex, +addDays(B.otp, 1))) : addDays(B.otp, clamp(num(v.ex), 1, B.optDays));
+    B.lag = clamp(Math.round(num(v.lag)), 0, 30);
+    B.ex = B.linked ? new Date(Math.max(+addDays(S.ex, B.lag), +addDays(B.otp, 1))) : addDays(B.otp, clamp(num(v.ex), 1, B.optDays));
     B.late = +B.ex > +B.expiry;
-    B.weeks = clamp(num(v.weeks), 1, 52);
-    B.done = addDays(B.ex, B.weeks * 7);
+    // Linked to the sale: complete a few working days after the CPF refund is in your OA (at least 8 weeks after you
+    // exercise), and stay on in your current home until you get the new keys
+    B.tied = !!v.tie;
+    if (B.tied){
+      var earliest = addDays(B.ex, 56), afterCpf = addWorkDays(S.cpfIn, 3);
+      B.done = +afterCpf > +earliest ? afterCpf : addWorkDays(addDays(earliest, -1), 1);
+      B.weeks = Math.round((B.done - B.ex) / DAY / 7);
+    } else {
+      B.weeks = clamp(num(v.weeks), 1, 52);
+      B.done = addDays(B.ex, B.weeks * 7);
+    }
+    // The seller of your new home may stay on after completion
+    B.sellerStay = clamp(num(v.pStay), 0, 3);
+    B.keys = B.sellerStay ? addWorkDays(addDays(B.sellerStay < 1 ? addDays(B.done, 14) : addMonths(B.done, B.sellerStay), -1), 1) : B.done;
+    B.sellerStayText = B.sellerStay < 1 ? '2 weeks' : B.sellerStay + (B.sellerStay === 1 ? ' month' : ' months');
+    // When you move out of the home you sell
+    var stayMonths = clamp(Math.round(num(v.sStay)), 0, 3);
+    S.maxOut = addMonths(S.done, 3);
+    S.out = B.tied ? new Date(Math.max(+S.done, +B.keys)) : stayMonths ? addMonths(S.done, stayMonths) : S.done;
+    S.overStay = S.hdb && +S.out > +S.maxOut;
+    if (S.overStay) S.out = S.maxOut;
+    S.stayDays = Math.round((S.out - S.done) / DAY);
+    S.stay = S.stayDays > 0;
+    S.stayText = gapText(S.stayDays);
     // ABSD: the home you sell counts unless your buyer has exercised before you do
     B.soldCounted = !(+S.ex <= +B.ex);
     v.count = Math.min(3, 1 + Math.round(num(v.others)) + (B.soldCounted ? 1 : 0));
@@ -1792,22 +1813,24 @@ body.has-bar.has-shortlist{padding-bottom:8.5rem}
     m.beforeSale = outs.reduce(function(a, o){ return a + (+o[0] < +S.cashIn ? o[1] : 0); }, 0);
     m.fromSavings = m.totalCash - S.net;
     // Where you live between the two
-    var gapOut = Math.round((B.done - S.out) / DAY), overlap = Math.round((S.done - B.done) / DAY);
+    var gapOut = Math.round((B.keys - S.out) / DAY), overlap = Math.round((S.done - B.done) / DAY);
     // Warnings
     if (B.linked && B.late) warn.push('Your buyer exercises on ' + fmt(S.ex) + ', after your purchase option expires on ' + fmt(B.expiry) + '. Ask the seller for a longer option period, get your OTP later, or give your buyer fewer days to exercise.');
     if (!B.linked && B.soldCounted) warn.push('You exercise your purchase OTP before your buyer exercises theirs, so the home you are selling still counts for ABSD (' + Math.round(m.absdRate * 100) + '%, ' + money(m.absd) + '). Married couples with at least one Singapore citizen may get it refunded if they sell within 6 months of buying, subject to IRAS conditions.');
-    if (S.stay && +B.ex > +S.sub) warn.push('HDB allows the extension of stay only if you have already exercised the OTP for your new home when you submit the resale application (' + fmt(S.sub) + '). Exercise your purchase OTP earlier, or submit the resale application later.');
-    if (!B.cpfRefundUsable && S.cpf > 0) warn.push('Your CPF refund (' + money(S.cpf) + ') reaches your OA around ' + fmt(S.cpfIn) + ', after your purchase completes, so it is not counted towards the purchase. A later completion date for your new home would let you use it.');
-    if (gapOut > 0) warn.push('You move out of your current home on ' + fmt(S.out) + ' and get your new keys on ' + fmt(B.done) + ': ' + gapText(gapOut) + ' to bridge' + (S.hdb && !S.stay ? '. HDB allows up to 3 months’ extension of stay if your buyer agrees.' : '.'));
+    if (S.hdb && S.stay && +B.ex > +S.sub) warn.push('HDB allows the extension of stay only if you have already exercised the OTP for your new home when you submit the resale application (' + fmt(S.sub) + '). Exercise your purchase OTP earlier, or submit the resale application later.');
+    if (!B.cpfRefundUsable && S.cpf > 0) warn.push('Your CPF refund (' + money(S.cpf) + ') reaches your OA around ' + fmt(S.cpfIn) + ', after your purchase completes, so it is not counted towards the purchase. A later completion date for your new home, or ticking “Link purchase to selling timeline”, would let you use it.');
+    if (S.overStay) warn.push('To stay until your new keys on ' + fmt(B.keys) + ' you would need more than the 3 months’ extension of stay HDB allows; it ends on ' + fmt(S.maxOut) + '. ' + (B.sellerStay ? 'Ask the seller of your new home for a shorter stay, or ' : '') + 'agree an earlier completion for your purchase.');
+    if (gapOut > 0) warn.push('You move out of your current home on ' + fmt(S.out) + ' and get your new keys on ' + fmt(B.keys) + ': ' + gapText(gapOut) + ' to bridge' + (S.hdb && !S.stay ? '. HDB allows up to 3 months’ extension of stay if your buyer agrees.' : '.'));
+    if (B.tied && S.stay && !S.hdb) warn.push('Staying on in the home you sell until ' + fmt(S.out) + ' (' + S.stayText + ' after completion) is a private arrangement: agree it with your buyer in the OTP.');
     if (overlap > 0) warn.push('Your purchase completes ' + gapText(overlap) + ' before your sale, so the cash for completion is needed before your sale proceeds arrive.');
     if (S.net < 0) warn.push('After repaying the loan, refunding CPF and paying the selling costs, the sale leaves a shortfall of ' + money(-S.net) + ' in cash.');
     m.warn = warn; m.sw = true;
     var steps = switchSteps(v, m, S, B);
     steps = steps.map(function(s, i){ return [s, i]; }).sort(function(a, b){
       var x = a[0].before ? -Infinity : +a[0].date, y = b[0].before ? -Infinity : +b[0].date;
-      return x === y ? a[1] - b[1] : x - y;
+      return x === y ? (a[0].last ? 1 : 0) - (b[0].last ? 1 : 0) || a[1] - b[1] : x - y;
     }).map(function(p){ return p[0]; });
-    return { v: v, m: m, S: S, B: B, steps: steps, done: B.done, days: Math.round((B.done - v.otp) / DAY), gapOut: gapOut, overlap: overlap };
+    return { v: v, m: m, S: S, B: B, steps: steps, done: B.keys, days: Math.round((B.keys - v.otp) / DAY), gapOut: gapOut, overlap: overlap };
   }
 
   function switchSteps(v, m, S, B){
@@ -1823,8 +1846,8 @@ body.has-bar.has-shortlist{padding-bottom:8.5rem}
         text: (S.hdb ? 'Your buyer pays the exercise fee (option and exercise fee together up to S$5,000). ' : 'Your buyer pays the exercise fee, usually making a 5% deposit. ') +
           'Once this is done, the home you are selling no longer counts for ABSD on a purchase you exercise afterwards.' },
       bank ? { date: addDays(B.ex, -1), approx: 'By', who: buy, title: 'Accept the bank’s Letter of Offer', text: 'Have your loan in place before you exercise your OTP.' } : null,
-      { date: B.ex, who: buy, title: 'Exercise the OTP for your new home', h: 'You exercise', hb: [B.linked ? 'After your buyer exercises' : 'Deposit now ' + pct(m.optPct + m.exPct)], pay: pay(m.exFee, 'cash'),
-        text: (B.linked ? (+B.ex === +S.ex ? 'The same day as your buyer, once your lawyer confirms that your buyer has exercised. ' : 'After your buyer has exercised. ') + 'The home you are selling is then not counted for ABSD. ' : '') +
+      { date: B.ex, who: buy, title: 'Exercise the OTP for your new home', h: 'You exercise', hb: [B.linked ? (+B.ex === +S.ex ? 'Same day as your buyer' : gapText(Math.round((B.ex - S.ex) / DAY)) + ' after your buyer') : 'Deposit now ' + pct(m.optPct + m.exPct)], pay: pay(m.exFee, 'cash'),
+        text: (B.linked ? (+B.ex === +S.ex ? 'The same day as your buyer, once your lawyer confirms that your buyer has exercised. ' : 'After your buyer has exercised, once your lawyer has confirmed it. ') + 'The home you are selling is then not counted for ABSD. ' : '') +
           'Exercise fee of ' + pct(m.exPct) + ', making a ' + pct(m.optPct + m.exPct) + ' deposit held by your lawyer.' },
       B.late ? { date: B.expiry, who: buy, title: 'Your purchase OTP expires', text: 'This is before the planned exercise date. Agree a longer option period with the seller, or the option fee is forfeited.' } : null,
       { date: addDays(B.ex, 14), who: buy, title: 'Pay stamp duty', h: 'Stamp duty due', hb: [m.absd ? 'Includes ABSD' : 'No ABSD'], pay: pay(m.bsd + m.absd, 'cash'),
@@ -1833,22 +1856,27 @@ body.has-bar.has-shortlist{padding-bottom:8.5rem}
     if (!S.hdb) st.push({ date: addDays(S.ex, 14), who: sale, title: "Seller's Stamp Duty, if any", text: 'If you bought your home within the holding period (up to 4 years for homes bought on or after 4 July 2025).', link: ['calculators.html#sale-proceeds', 'Check Seller’s Stamp Duty'] });
     if (S.hdb) st.push(
       { date: S.sub, who: sale, title: 'Submit the resale application', h: 'Resale application', hb: [S.stay ? 'State the extension of stay' : 'You and your buyer, within 7 days'],
-        text: 'You and your buyer submit your portions within 7 days of each other.' + (S.stay ? ' State the ' + S.stay + '-month extension of stay; you must already have exercised the OTP for your new home.' : '') },
+        text: 'You and your buyer submit your portions within 7 days of each other.' + (S.stay ? ' State the extension of stay (' + S.stayText + ', to ' + fmt(S.out) + '); you must already have exercised the OTP for your new home.' : '') },
       { date: S.acc, approx: 'By about', who: 'HDB', title: 'HDB accepts the resale application', h: 'HDB accepts', hb: ['Within 28 working days'], text: 'Within 28 working days of a complete application with all documents.' });
     st.push(
-      { date: S.done, approx: S.hdb ? 'About' : '', who: sale, title: 'Your sale completes', h: 'Sale completes', hb: [S.stay ? 'Stay on ' + S.stay + (S.stay === 1 ? ' month' : ' months') : 'Hand over the keys', 'Cash ' + (S.net > 0 ? money(S.net) : 'S$0') + ' to you'],
+      { date: S.done, approx: S.hdb ? 'About' : '', who: sale, title: 'Your sale completes', h: 'Sale completes', hb: [S.stay ? 'Stay on ' + S.stayText : 'Hand over the keys', 'Cash ' + (S.net > 0 ? money(S.net) : 'S$0') + ' to you'],
         text: 'Your loan is repaid and the CPF you used, with accrued interest (' + money(S.cpf) + '), is refunded to your CPF account. ' +
           (S.hdb ? 'HDB credits the cash proceeds, about ' + money(Math.max(0, S.net)) + ' after selling costs, to your bank account by the next working day.' : 'Your lawyer pays you the balance, about ' + money(Math.max(0, S.net)) + ' after selling costs.') +
-          (S.stay ? ' You stay on for ' + S.stay + (S.stay === 1 ? ' month' : ' months') + ' as agreed with your buyer.' : ' Hand over the keys.') },
+          (S.stay ? ' You stay on for ' + S.stayText + ' as agreed with your buyer.' : ' Hand over the keys.') },
       { date: S.cpfIn, approx: 'By about', who: sale, title: 'CPF refund in your Ordinary Account', h: 'CPF refund', hb: [B.cpfRefundUsable ? 'In time for your purchase' : 'After your purchase completes'],
         text: (S.hdb ? 'HDB refunds your CPF within 7 to 14 working days of completion.' : 'Your lawyer arranges the CPF refund after completion; 14 working days is an estimate.') + (B.cpfRefundUsable ? ' It arrives before your purchase completes, so it can go towards it.' : ' It arrives after your purchase completes, so it is not counted towards it.') });
-    if (S.stay) st.push({ date: S.out, who: sale, title: 'Move out: the extension of stay ends', h: 'Move out', hb: [S.stay + (S.stay === 1 ? ' month' : ' months') + ' after completion'], text: 'The extension ends automatically; HDB does not allow more than 3 months.' });
+    if (S.stay) st.push({ date: S.out, last: true, who: sale, title: B.tied && +S.out === +B.keys ? 'Move out, the day you get your new keys' : 'Move out: the extension of stay ends', h: 'Move out', hb: [S.stayText + ' after completion'],
+      text: (B.tied && +S.out === +B.keys ? 'You stay on until your new home is ready, so there is no gap to bridge. ' : '') + (S.hdb ? 'The extension ends automatically; HDB does not allow more than 3 months.' : 'As agreed with your buyer.') });
     st.push(
       { date: B.prep, approx: 'About', who: buy, title: 'Lawyers prepare for completion', pay: pay(v.legal, 'cash'), text: 'Title checks, loan and CPF documents, and the completion statement. Legal and other fees as you entered them.' },
       m.completionCash > 0 ? { date: B.balance, approx: 'About', who: buy, title: 'Pay the rest of the downpayment to your law firm', h: 'Balance to law firm', hb: ['1 to 2 weeks before completion'], pay: pay(m.completionCash, 'cash'),
         text: 'Your cash for the rest of the downpayment goes to your law firm, which pays the seller on completion day.' + (+B.balance >= +S.cashIn ? ' Your sale proceeds will have arrived by then.' : ' This is before your sale proceeds arrive.') } : null,
-      { date: B.done, who: buy, key: true, title: 'Your purchase completes: collect your keys', h: 'New keys', hb: [B.weeks + ' weeks after you exercise'], pay: [pay(m.cpfUsed, 'CPF'), v.loan ? pay(v.loan, 'loan') : ''].filter(Boolean).join(' + '),
-        text: 'Your law firm pays the seller the cash you paid in' + (m.cpfUsed ? ', your CPF OA (' + money(m.cpfUsed) + ')' : '') + (v.loan ? ' and the bank loan (' + money(v.loan) + ')' : '') + '. Then you collect the keys.' });
+      { date: B.done, who: buy, key: !B.sellerStay, title: B.sellerStay ? 'Your purchase completes' : 'Your purchase completes: collect your keys', h: B.sellerStay ? 'Purchase completes' : 'New keys',
+        hb: [B.weeks + ' weeks after you exercise'].concat(B.tied ? ['After your CPF refund'] : []), pay: [pay(m.cpfUsed, 'CPF'), v.loan ? pay(v.loan, 'loan') : ''].filter(Boolean).join(' + '),
+        text: (B.tied ? 'Set a few working days after your CPF refund is in your OA, so it can go towards the purchase; agree this completion date with the seller in the OTP, and your lawyer will confirm the CPF timing. ' : '') +
+          'Your law firm pays the seller the cash you paid in' + (m.cpfUsed ? ', your CPF OA (' + money(m.cpfUsed) + ')' : '') + (v.loan ? ' and the bank loan (' + money(v.loan) + ')' : '') + '.' + (B.sellerStay ? ' The seller stays on as agreed.' : ' Then you collect the keys.') },
+      B.sellerStay ? { date: B.keys, who: buy, key: true, title: 'The seller moves out: collect your keys', h: 'New keys', hb: ['Seller stays ' + B.sellerStayText],
+        text: 'The extension of stay you granted the seller ends. Agree it in the OTP: the date, the condition of the home on handover, and any deposit held until then.' } : null);
     return st.filter(Boolean).map(function(s){ s.lane = s.who === buy ? 'buy' : 'sell'; return s; });
   }
 
@@ -1856,15 +1884,17 @@ body.has-bar.has-shortlist{padding-bottom:8.5rem}
     var S = p.S, B = p.B, m = p.m, v = p.v;
     var sale = [['Selling', S.hdb ? 'HDB flat' : 'Private home'], ['Sale price', money(S.price)], ['Outstanding loan repaid', money(S.loan)], ['CPF refunded, with accrued interest', money(S.cpf)],
       ['Selling costs', money(S.costs)], [S.net >= 0 ? 'Cash proceeds to you' : 'Shortfall to pay', money(Math.abs(S.net)), 'hi'], ['Sale completes', short(S.done)]];
-    if (S.stay) sale.push(['Move out (extension of stay)', short(S.out)]);
+    if (S.stay) sale.push(['Move out (stay on ' + S.stayText + ')', short(S.out)]);
     var buy = [['Purchase price', money(v.price)]];
     if (v.loan) buy.push(['Loan (' + pct(m.ltv) + ' of price)', money(v.loan)]);
     buy.push(['Downpayment (' + pct(100 - m.ltv) + ')', money(m.down), 'hi'], ['Option fee and exercise fee (cash)', money(m.upfront)], ["Buyer's Stamp Duty", money(m.bsd)],
       ['ABSD' + (m.absdRate ? ' (' + Math.round(m.absdRate * 100) + '%)' : '') + (B.soldCounted ? ', home being sold still counted' : ''), money(m.absd)],
-      ['Cash to your law firm before completion', money(m.completionCash)], ['CPF OA used' + (B.cpfRefundUsable && S.cpf ? ', including the refund' : ''), money(m.cpfUsed)], ['Legal and other fees', money(v.legal)], ['New keys', short(B.done)]);
+      ['Cash to your law firm before completion', money(m.completionCash)], ['CPF OA used' + (B.cpfRefundUsable && S.cpf ? ', including the refund' : ''), money(m.cpfUsed)], ['Legal and other fees', money(v.legal)], ['Purchase completes', short(B.done)]);
+    if (B.sellerStay) buy.push(['Seller stays on', B.sellerStayText]);
+    buy.push(['New keys', short(B.keys)]);
     var flow = [['Cash needed before your sale proceeds arrive', money(m.beforeSale), 'hi'], ['Total cash for the purchase', money(m.totalCash)], ['Cash from your sale', money(Math.max(0, S.net))],
       [m.fromSavings > 0 ? 'Cash still needed from savings' : 'Cash left over', money(Math.abs(m.fromSavings)), 'hi'],
-      ['Between sale and purchase', p.gapOut > 0 ? gapText(p.gapOut) + ' to bridge after moving out' : p.overlap > 0 ? 'Purchase completes ' + gapText(p.overlap) + ' first' : 'No gap: keys before you move out']];
+      ['Between sale and purchase', p.gapOut > 0 ? gapText(p.gapOut) + ' to bridge after moving out' : p.overlap > 0 ? 'Purchase completes ' + gapText(p.overlap) + ' first' : (B.tied ? 'No gap: move out when you get your keys' : 'No gap: keys before you move out')]];
     return { sale: sale, buy: buy, flow: flow };
   }
 
@@ -2027,8 +2057,8 @@ function render(kind){
   }
   function renderSwitch(p){
     var S = p.S, B = p.B, m = p.m, f = $('tl-switch'), r = switchRows(p);
-    $('tl-switch-sum').innerHTML = 'Sale completes around <strong>' + esc(fmt(S.done)) + '</strong>; new keys around <strong>' + esc(fmt(B.done)) + '</strong>' +
-      '<span class="tl-exp">' + esc(p.gapOut > 0 ? gapText(p.gapOut) + ' between moving out and new keys' : p.overlap > 0 ? 'Purchase completes ' + gapText(p.overlap) + ' before the sale' : 'New keys before you move out') + '</span>';
+    $('tl-switch-sum').innerHTML = 'Sale completes around <strong>' + esc(fmt(S.done)) + '</strong>; new keys around <strong>' + esc(fmt(B.keys)) + '</strong>' +
+      '<span class="tl-exp">' + esc(p.gapOut > 0 ? gapText(p.gapOut) + ' between moving out and new keys' : p.overlap > 0 ? 'Purchase completes ' + gapText(p.overlap) + ' before the sale' : (B.tied && S.stay ? 'You move out when you get your new keys' : 'New keys before you move out')) + '</span>';
     $('tl-switch-fund').innerHTML =
       (m.warn.length ? '<div class="tl-alerts">' + m.warn.map(function(w){ return '<p class="calc-note tl-warn">' + esc(w) + '</p>'; }).join('') + '</div>' : '') +
       '<div><p class="eyebrow">Your sale</p>' + table(r.sale) + '</div>' +
@@ -2039,7 +2069,7 @@ function render(kind){
     $('tl-switch-h').innerHTML = laneHtml(L.sell, L.n, 'Your sale') + laneHtml(L.buy, L.n, 'Your purchase');
     // Show only the fields that apply
     var hdb = S.hdb;
-    [['sSub', hdb], ['sStay', hdb], ['sDays', !hdb], ['sWeeks', !hdb], ['ex', !B.linked], ['loan', p.v.loanType !== 'none'], ['loanPct', p.v.loanType !== 'none']].forEach(function(x){
+    [['sSub', hdb], ['sStay', !B.tied], ['sDays', !hdb], ['sWeeks', !hdb], ['ex', !B.linked], ['lag', B.linked], ['weeks', !B.tied], ['loan', p.v.loanType !== 'none'], ['loanPct', p.v.loanType !== 'none']].forEach(function(x){
       var el = f.querySelector('[name="' + x[0] + '"]'); if (el) el.closest('.f').hidden = !x[1];
     });
   }
@@ -2175,7 +2205,7 @@ function render(kind){
 
     y += 4; room(24);
     font('normal', 8, GREY);
-    var notes = [kind === 'switch' ? 'Your sale and your purchase on one timeline. Your current home is left out of your ABSD count if your buyer exercises their option before you exercise yours (IRAS). HDB credits cash proceeds by the next working day after completion and refunds CPF within 7 to 14 working days; an extension of stay of up to 3 months needs your buyer\'s agreement and an exercised OTP for your new home when you submit the resale application (HDB). Private sale steps follow usual practice.' : kind === 'launch' ? 'Payment schedule per the Housing Developers Rules (normal progressive payment scheme): 5% booking fee, 15% within 8 weeks of the OTP, then construction stages, each due within 14 days of the developer\'s notice. Construction stage dates are estimates spread between the OTP and the expected TOP. Seller\'s Stamp Duty applies for 4 years from signing the S&P.'
+    var notes = [kind === 'switch' ? 'Your sale and your purchase on one timeline. Your current home is left out of your ABSD count if your buyer exercises their option before you exercise yours (IRAS). HDB credits cash proceeds by the next working day after completion and refunds CPF within 7 to 14 working days; an extension of stay of up to 3 months needs your buyer\'s agreement and an exercised OTP for your new home when you submit the resale application (HDB). ' + (plan(kind).B.tied ? 'Purchase completion is set a few working days after your CPF refund, and you stay on in the home you sell until you get your new keys; agree both dates in the OTPs. ' : '') + 'Private sale steps follow usual practice.' : kind === 'launch' ? 'Payment schedule per the Housing Developers Rules (normal progressive payment scheme): 5% booking fee, 15% within 8 weeks of the OTP, then construction stages, each due within 14 days of the developer\'s notice. Construction stage dates are estimates spread between the OTP and the expected TOP. Seller\'s Stamp Duty applies for 4 years from signing the S&P.'
                : kind === 'hdb' ? 'HDB steps, fees and periods from hdb.gov.sg. The OTP expires 21 calendar days after the option date, at 4 pm. HDB acceptance is within 28 working days of a complete application; completion is about 8 weeks after acceptance.'
                                 : 'Option fee, option period and completion date are as agreed in your OTP; the figures use the values entered.',
                  'Stamp duty per IRAS rates. Minimum cash of 5% of the price applies with a bank loan on residential property. CPF OA cannot be used for commercial or industrial property. Legal and other fees are as entered.',
