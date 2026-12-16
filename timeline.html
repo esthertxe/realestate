@@ -2282,9 +2282,9 @@ function render(kind){
       // Same time scale for both lanes, as on the page; the purchase lane in blue-grey
       var allMs = L.sell.concat(L.buy), T0 = Math.min.apply(null, allMs.map(function(s){ return +s.date; })), T1 = Math.max.apply(null, allMs.map(function(s){ return +s.date; }));
       var CWm = 40, left0 = X0 + 2, right0 = X1 - 2, SPAN = Math.max(DAY, T1 - T0);
-      var BLUE = [61, 96, 121];
-      function scaled(ms, title, colour, first){
-        if (!ms.length) return;
+      // Lay out both lanes first, so the heading and both lanes start on one page together
+      function layout(ms, colour){
+        if (!ms.length) return null;
         var cards = ms.map(function(s){
           var x = left0 + (s.date - T0) / SPAN * (right0 - left0), right = x + CWm + 1 > right0, notes = (s.pay ? [s.pay] : []).concat(s.hb || []), lines = [];
           lines.push({ t: (s.approx && s.approx !== 'By' ? 'About ' : '') + short(s.date), st: 'bold', sz: 6.6, c: GREY });
@@ -2294,9 +2294,11 @@ function render(kind){
           return { s: s, x: x, right: right, l: right ? x - CWm - 1 : x + 1, lines: lines, h: h };
         });
         placeCards(cards, CWm, 3);
-        var g = stackTiers(cards, 4.5, 3);
-        room(g.height + 12 + (first ? 14 : 0));
-        if (first) bar('At a glance');
+        return { cards: cards, g: stackTiers(cards, 4.5, 3) };
+      }
+      function scaled(lay, title, colour){
+        if (!lay) return;
+        var cards = lay.cards, g = lay.g;
         font('bold', 8.5, colour); doc.text(plain(title.toUpperCase()), X0, y + 2); y += 5;
         var ax = y + g.axis + 1;
         doc.setDrawColor.apply(doc, colour); doc.setLineWidth(.7); doc.setLineDashPattern([0.5, 1.2], 0);
@@ -2318,8 +2320,11 @@ function render(kind){
         cards.forEach(function(c){ doc.setFillColor.apply(doc, c.s.key ? colour : [255, 255, 255]); doc.setDrawColor.apply(doc, colour); doc.setLineWidth(.6); doc.circle(c.x, ax, c.s.key ? 1.8 : 1.5, 'FD'); });
         y += g.height + 6;
       }
-      scaled(L.sell, 'Your sale', OLIVE, true);
-      scaled(L.buy, 'Your purchase', BLUE, false);
+      var BLUE = [61, 96, 121], laySell = layout(L.sell, OLIVE), layBuy = layout(L.buy, BLUE);
+      room([laySell, layBuy].reduce(function(a, l){ return a + (l ? l.g.height + 11 : 0); }, 0) + 16);
+      bar('At a glance');
+      scaled(laySell, 'Your sale', OLIVE);
+      scaled(layBuy, 'Your purchase', BLUE);
     } else {
       var ms = milestones(p);
       glance(ms, ms.map(function(s, i){ return i; }), ms.length, 'At a glance', '', gapText(p.days) + ', OTP to keys');
