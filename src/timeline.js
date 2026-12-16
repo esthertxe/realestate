@@ -432,6 +432,76 @@
     }
     return { n: cols.length, sell: laneMs('sell'), buy: laneMs('buy') };
   }
+  // Sell & Buy at a glance on a true time scale: one scale for both lanes, so a 7-day gap is shorter than a 3-week
+  // gap and a 1-day difference shows. Cards alternate above and below the line; when one would overlap a card on
+  // that side it moves to the other side, or a row further out. Cards near the right end hang to the left of their dot.
+  function placeCards(cards, cw, pad){
+    var placed = [], prev = 'down';
+    cards.forEach(function(c){
+      var sides = prev === 'up' ? ['down', 'up'] : ['up', 'down'];
+      for (var tier = 0; tier < 8; tier++){
+        var hit = sides.filter(function(side){
+          return !placed.some(function(o){ return o.side === side && o.tier === tier && c.l < o.l + cw + pad && o.l < c.l + cw + pad; });
+        });
+        if (hit.length){ c.side = hit[0]; c.tier = tier; break; }
+      }
+      prev = c.side; placed.push(c);
+    });
+    return cards;
+  }
+  function stackTiers(cards, gapIn, gapTier){
+    var H = { up: [], down: [] };
+    cards.forEach(function(c){ H[c.side][c.tier] = Math.max(H[c.side][c.tier] || 0, c.h); });
+    function extent(a){ return a.length ? a.reduce(function(x, h){ return x + (h || 0); }, 0) + gapTier * (a.length - 1) + gapIn : 0; }
+    var up = extent(H.up), axis = up;
+    cards.forEach(function(c){
+      var before = 0;
+      for (var j = 0; j < c.tier; j++) before += (H[c.side][j] || 0) + gapTier;
+      c.top = c.side === 'up' ? axis - gapIn - before - H.up[c.tier] + (H.up[c.tier] - c.h) : axis + gapIn + before;
+    });
+    return { axis: axis, height: up + extent(H.down) };
+  }
+  function drawLanes(p){
+    var box = $('tl-switch-h');
+    if (!box) return;
+    var L = lanes(p), all = L.sell.concat(L.buy);
+    box.innerHTML = '';
+    if (!all.length || !box.clientWidth) return;
+    var t0 = Math.min.apply(null, all.map(function(s){ return +s.date; })), t1 = Math.max.apply(null, all.map(function(s){ return +s.date; }));
+    var CW = 158, PAD = 12, W = Math.max(box.clientWidth - 2, 760), span = Math.max(DAY, t1 - t0);
+    function X(d){ return PAD + (d - t0) / span * (W - 2 * PAD); }
+    [['sell', 'Your sale', L.sell], ['buy', 'Your purchase', L.buy]].forEach(function(l){
+      if (!l[2].length) return;
+      var title = document.createElement('p'); title.className = 'tlh-lane tlx-' + l[0]; title.textContent = l[1]; box.appendChild(title);
+      var lane = document.createElement('div'); lane.className = 'tlx tlx-' + l[0]; lane.style.width = W + 'px'; box.appendChild(lane);
+      var cards = l[2].map(function(s){
+        var x = X(+s.date), right = x + CW + 2 > W, el = document.createElement('div'), notes = (s.pay ? [s.pay] : []).concat(s.hb || []);
+        el.className = 'tlx-card' + (right ? ' tlx-r' : '') + (s.key ? ' tlh-key' : '');
+        el.style.width = CW + 'px';
+        el.innerHTML = '<p class="tlh-date">' + esc((s.approx && s.approx !== 'By' ? 'About ' : '') + short(s.date)) + '</p><h4>' + esc(s.h) + '</h4>' +
+          (notes.length ? '<ul>' + notes.map(function(t, j){ return '<li' + (j === 0 && s.pay ? ' class="tlh-pay"' : '') + '>' + esc(t) + '</li>'; }).join('') + '</ul>' : '');
+        lane.appendChild(el);
+        return { s: s, x: x, l: right ? x - CW - 2 : x + 2, el: el, h: el.offsetHeight };
+      });
+      placeCards(cards, CW, 14);
+      var g = stackTiers(cards, 18, 12), ax = g.axis + 4;
+      lane.style.height = (g.height + 8) + 'px';
+      var html = '<span class="tlx-axis" style="left:' + cards[0].x + 'px;width:' + (cards[cards.length - 1].x - cards[0].x) + 'px;top:' + ax + 'px"></span>';
+      cards.forEach(function(c, i){
+        var top = c.top + 4;
+        c.el.style.left = c.l + 'px'; c.el.style.top = top + 'px';
+        var a = c.side === 'up' ? top : ax, b = c.side === 'up' ? ax : top + c.h;
+        html += '<span class="tlx-lead" style="left:' + (c.x - 1) + 'px;top:' + a + 'px;height:' + (b - a) + 'px"></span>' +
+          '<span class="tlx-dot' + (c.s.key ? ' tlx-dot-key' : '') + '" style="left:' + c.x + 'px;top:' + ax + 'px"></span>';
+        var n = cards[i + 1];
+        if (n){
+          var label = gapText(Math.round((n.s.date - c.s.date) / DAY)), w = n.x - c.x;
+          if (w > label.length * 7 + 22) html += '<span class="tlx-gap" style="left:' + ((c.x + n.x) / 2) + 'px;top:' + ax + 'px">' + esc(label) + '</span>';
+        }
+      });
+      lane.insertAdjacentHTML('afterbegin', html);
+    });
+  }
   function laneHtml(ms, n, title){
     if (!ms.length) return '';
     var html = '<p class="tlh-lane">' + esc(title) + '</p><div class="tlh" style="--n:' + n + '">';
@@ -583,8 +653,7 @@ function render(kind){
       '<div><p class="eyebrow">Your purchase</p>' + table(r.buy) + '</div>' +
       '<div><p class="eyebrow">Cash flow</p>' + table(r.flow) + '</div>';
     $('tl-switch-list').innerHTML = stepsHtml(p.steps);
-    var L = lanes(p);
-    $('tl-switch-h').innerHTML = laneHtml(L.sell, L.n, 'Your sale') + laneHtml(L.buy, L.n, 'Your purchase');
+    drawLanes(p);
     // Show only the fields that apply
     var hdb = S.hdb;
     [['sSub', hdb], ['sStay', !B.tied], ['sDays', !hdb], ['sWeeks', !hdb], ['ex', !B.linked], ['lag', B.linked], ['weeks', !B.tied], ['loan', p.v.loanType !== 'none'], ['loanPct', p.v.loanType !== 'none']].forEach(function(x){
@@ -713,8 +782,47 @@ function render(kind){
     }
     if (p.m.sw){
       var L = lanes(p);
-      glance(L.sell, L.sell.map(function(s){ return s.col; }), L.n, 'At a glance', 'Your sale');
-      glance(L.buy, L.buy.map(function(s){ return s.col; }), L.n, '', 'Your purchase');
+      // Same time scale for both lanes, as on the page; the purchase lane in blue-grey
+      var allMs = L.sell.concat(L.buy), T0 = Math.min.apply(null, allMs.map(function(s){ return +s.date; })), T1 = Math.max.apply(null, allMs.map(function(s){ return +s.date; }));
+      var CWm = 40, left0 = X0 + 2, right0 = X1 - 2, SPAN = Math.max(DAY, T1 - T0);
+      var BLUE = [61, 96, 121];
+      function scaled(ms, title, colour, first){
+        if (!ms.length) return;
+        var cards = ms.map(function(s){
+          var x = left0 + (s.date - T0) / SPAN * (right0 - left0), right = x + CWm + 1 > right0, notes = (s.pay ? [s.pay] : []).concat(s.hb || []), lines = [];
+          lines.push({ t: (s.approx && s.approx !== 'By' ? 'About ' : '') + short(s.date), st: 'bold', sz: 6.6, c: GREY });
+          font('bold', 8, INK); doc.splitTextToSize(plain(s.h), CWm - 2).forEach(function(t){ lines.push({ t: t, st: 'bold', sz: 8, c: s.key ? colour : INK }); });
+          notes.forEach(function(nt, j){ var b = j === 0 && s.pay; font(b ? 'bold' : 'normal', 6.6, INK); doc.splitTextToSize(plain(nt), CWm - 4).forEach(function(t, k){ lines.push({ t: (k ? '  ' : '- ') + t, st: b ? 'bold' : 'normal', sz: 6.6, c: b ? INK : GREY }); }); });
+          var h = lines.reduce(function(a, l){ return a + (l.sz > 7.5 ? 3.5 : 3); }, 0);
+          return { s: s, x: x, right: right, l: right ? x - CWm - 1 : x + 1, lines: lines, h: h };
+        });
+        placeCards(cards, CWm, 3);
+        var g = stackTiers(cards, 4.5, 3);
+        room(g.height + 12 + (first ? 14 : 0));
+        if (first) bar('At a glance');
+        font('bold', 8.5, colour); doc.text(plain(title.toUpperCase()), X0, y + 2); y += 5;
+        var ax = y + g.axis + 1;
+        doc.setDrawColor.apply(doc, colour); doc.setLineWidth(.7); doc.setLineDashPattern([0.5, 1.2], 0);
+        doc.line(cards[0].x, ax, cards[cards.length - 1].x, ax);
+        doc.setLineWidth(.35); doc.setLineDashPattern([0.4, 0.8], 0);
+        cards.forEach(function(c){ var top = y + 1 + c.top; doc.line(c.x, c.side === 'up' ? top - 1 : ax, c.x, c.side === 'up' ? ax : top + c.h); });
+        doc.setLineDashPattern([], 0);
+        cards.forEach(function(c, i){
+          var top = y + 1 + c.top, ty = top + 2.4, tx = c.right ? c.x - 1.8 : c.x + 1.8;
+          doc.setFillColor(255, 255, 255); doc.rect(c.l + .6, top - 1, CWm - 1, c.h + .6, 'F');
+          c.lines.forEach(function(l){ font(l.st, l.sz, l.c); doc.text(l.t, tx, ty, c.right ? { align: 'right' } : undefined); ty += l.sz > 7.5 ? 3.5 : 3; });
+          var n = cards[i + 1];
+          if (n){
+            var label = gapText(Math.round((n.s.date - c.s.date) / DAY)); font('bold', 6.3, colour);
+            var w = doc.getTextWidth(label) + 2.4;
+            if (n.x - c.x > w + 5){ var mid = (c.x + n.x) / 2; doc.setFillColor(255, 255, 255); doc.rect(mid - w / 2, ax - 2, w, 4, 'F'); doc.text(label, mid, ax + 1, { align: 'center' }); }
+          }
+        });
+        cards.forEach(function(c){ doc.setFillColor.apply(doc, c.s.key ? colour : [255, 255, 255]); doc.setDrawColor.apply(doc, colour); doc.setLineWidth(.6); doc.circle(c.x, ax, c.s.key ? 1.8 : 1.5, 'FD'); });
+        y += g.height + 6;
+      }
+      scaled(L.sell, 'Your sale', OLIVE, true);
+      scaled(L.buy, 'Your purchase', BLUE, false);
     } else {
       var ms = milestones(p);
       glance(ms, ms.map(function(s, i){ return i; }), ms.length, 'At a glance', '', gapText(p.days) + ', OTP to keys');
@@ -746,6 +854,14 @@ function render(kind){
       .then(function(){ btn.disabled = false; btn.textContent = label; });
     });
   });
+
+  // The time-scaled view needs the panel's width: draw it when the tab opens and when the window is resized
+  (function(){
+    var tab = $('tab-tl-switch'), timer;
+    function redraw(){ var h = $('tl-switch-h'); if (h && h.clientWidth) drawLanes(plan('switch')); }
+    if (tab) tab.addEventListener('click', function(){ setTimeout(redraw, 0); });
+    window.addEventListener('resize', function(){ clearTimeout(timer); timer = setTimeout(redraw, 150); });
+  })();
 
   ['hdb', 'private', 'launch', 'commercial', 'switch'].forEach(function(kind){
     var f = $('tl-' + kind);
